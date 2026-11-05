@@ -139,6 +139,23 @@ O MiniLM-L12 e o mpnet empatam na estratificada. O teste rápido aponta para o M
 
 ---
 
+## D10. Regressão logística com `tol=1e-8` (5 nov. 2026)
+
+**Decisão:** em todos os modelos com `LogisticRegression` usa-se `tol=1e-8` e `max_iter=20000`. Isto inclui o Modelo A.
+
+**Porquê:** com `C` alto, o treino fica separável a 100% (centenas de dimensões para 272 perguntas por partição). Com a tolerância por omissão (`tol=1e-4`), o `lbfgs` para antes de chegar ao ótimo. Assim, diferenças mínimas nos dados de entrada mudam o resultado, como as que existem entre Windows e macOS ou conforme a ordem em que os *embeddings* são calculados. Com `tol=1e-8` chega-se ao ótimo, que é único, e o resultado deixa de depender dessas diferenças.
+
+**Evidência** (Modelo B, MiniLM-L12, `C=100`, F1 macro na estratificada; perturbações de 1e-6 nos vetores):
+
+| `tol` | Sem perturbação | Com perturbação (3 repetições) |
+| --- | --- | --- |
+| `1e-4` (por omissão) | 0,5923 | 0,5923 / 0,5950 / 0,5923 |
+| `1e-8` | 0,6038 | 0,6038 / 0,6038 / 0,6038 |
+
+Na primeira versão do `03_modelo_b`, com `tol=1e-4`, a grelha e o `avaliacao.avaliar` deram valores diferentes para o mesmo modelo na mesma execução (0,598 contra 0,595). Com `tol=1e-8` coincidem, e duas execuções seguidas dão CSV idênticos.
+
+---
+
 ## Propostas (todas decididas a 5 nov. 2026)
 
 Vêm das fichas das aulas (ver `aulas.md`).
