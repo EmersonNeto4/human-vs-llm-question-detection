@@ -16,7 +16,7 @@ DADOS = RAIZ / "data"
 SEED = 42
 N_PARTICOES = 5
 
-TEXTO = "Pergunta"   # entrada do modelo (ver docs/decisoes.md, D1)
+TEXTO = "Pergunta"   # entrada do modelo: só a pergunta
 ETIQUETA = "Método"  # HUM ou LLM
 GRUPO = "Tema"       # um tema = um grupo de alunos
 
@@ -31,7 +31,7 @@ def carregar_treino():
     """Conjunto de treino, sem as perguntas repetidas.
 
     A única pergunta repetida aparece com etiquetas diferentes (HUM num
-    grupo, LLM noutro), por isso removem-se as duas (docs/decisoes.md, D3).
+    grupo, LLM noutro), por isso removem-se as duas.
     """
     df = _ler("dataset_PLN_train.tsv")
     repetidas = df[TEXTO].duplicated(keep=False)

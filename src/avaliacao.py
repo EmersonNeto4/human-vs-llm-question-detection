@@ -1,4 +1,4 @@
-"""Protocolo de avaliação comum a todos os modelos (docs/decisoes.md, D2).
+"""Protocolo de avaliação comum a todos os modelos.
 
 Uso típico num notebook:
 
