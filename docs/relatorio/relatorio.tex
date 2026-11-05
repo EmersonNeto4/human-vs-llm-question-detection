@@ -25,7 +25,7 @@
 
 \title{\vspace{-1.5cm}Classificação de perguntas por autor: humano ou LLM\\
 \large Processamento de Linguagem Natural 2026/27 --- Meta 2}
-\author{Emerson Neto (\todo{n.º}) \and Gonçalo Bento (\todo{n.º})}
+\author{Emerson Neto (2023108722) \and Gonçalo Bento (2024208164)}
 \date{\vspace{-0.5em}6 de novembro de 2026}
 
 \begin{document}
@@ -41,7 +41,10 @@ Na Meta 1, cada grupo criou perguntas de cultura geral sobre um tema: pelo menos
 treinamos modelos de aprendizagem supervisionada para distinguir as perguntas
 humanas (\texttt{HUM}) das geradas pelo LLM (\texttt{LLM}). A questão de fundo é
 se o estilo de uma pergunta curta chega para revelar o seu autor e se esse sinal
-se mantém em temas que o modelo nunca viu.
+se mantém em temas que o modelo nunca viu. Comparamos duas representações do
+texto, TF-IDF e \emph{sentence embeddings}, com os mesmos dois classificadores, e
+avaliamos cada modelo em três cenários: validação cruzada, validação em temas
+nunca vistos e conjunto de teste oficial.
 
 % ---------------------------------------------------------------------------
 \section{Dados}
@@ -58,10 +61,9 @@ ilustra o limite da tarefa. Removemos as duas ocorrências, ficando 340 pergunta
 de treino.
 
 \textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
-enunciado. Testámos juntar a resposta: o F1 macro não melhora (0,64 contra 0,65
-na validação cruzada) e a resposta sozinha fica ao nível do acaso (0,50). Isto é
-coerente com o facto de as respostas terem sido verificadas e, em muitos casos,
-corrigidas pelos alunos. \todo{confirmar valores no notebook final}
+enunciado. As respostas não entram: foram verificadas e, em muitos casos,
+corrigidas pelos alunos, pelo que não refletem necessariamente quem escreveu a
+pergunta.
 
 As diferenças superficiais entre as classes são pequenas: em média, 11,9 palavras
 por pergunta nas \texttt{HUM} e 11,2 nas \texttt{LLM}. As perguntas humanas têm
@@ -72,9 +74,10 @@ mais dígitos (25 contra 9) e mais vírgulas (25 contra 14).
 % ~1/2 página
 
 \textbf{Modelo A --- TF-IDF.} Representação esparsa com três variantes: n-gramas
-de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords}:
-num teste preliminar, removê-las fez cair o F1 por tema de 0,60 para 0,50, o que
-indica que as palavras funcionais são sinal de estilo. Os classificadores são a
+de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords},
+porque as palavras funcionais também podem ser sinal de estilo; a Análise
+confirma-o (``os'', ``com'' e ``em'' estão entre os termos com mais peso). Os
+classificadores são a
 regressão logística e o LinearSVC. Para cada um, a variante e o parâmetro $C$
 ($10^{-2}$ a $10^{2}$) são escolhidos pelo F1 macro na validação estratificada.
 Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
@@ -128,8 +131,18 @@ TF-IDF + LinearSVC & 0,65 $\pm$ 0,07 & 0,58 $\pm$ 0,03 & 0,71 \\
 \end{tabular}
 \end{table}
 
-\todo{Parágrafo com os resultados principais: melhor modelo, diferença entre
-representações, queda da validação estratificada para a validação por tema.}
+Todos os modelos ficam bem acima da classe maioritária
+(Tabela~\ref{tab:resultados}). O TF-IDF supera os \emph{embeddings} nos três
+cenários e com os dois classificadores, e a diferença é maior no teste (0,71
+contra 0,58--0,59). Dentro de cada representação, os dois classificadores
+empatam, com diferenças muito menores do que o desvio entre partições: a
+representação pesa mais do que o classificador. Pela validação estratificada, o
+melhor modelo é o TF-IDF + LinearSVC (0,648 contra 0,644 da regressão
+logística). Todos perdem desempenho quando o tema é novo. No teste, o TF-IDF fica
+acima do que a validação previa: o modelo final é treinado com as 340 perguntas,
+em vez de 272, e os temas do teste já foram vistos no treino. A matriz de
+confusão (Tabela~\ref{tab:confusao}) mostra um modelo equilibrado, com um pouco
+mais de perguntas do LLM tomadas por humanas (14) do que o contrário (11).
 
 \begin{table}[h]
 \centering
@@ -162,8 +175,10 @@ começam mais vezes por ``Em que'' (14,5\% contra 9,1\%) e por ``Qual'' (50,3\%
 contra 38,3\%); as humanas têm mais dígitos (14,3\% contra 5,5\%) e vírgulas
 (14,3\% contra 8,5\%). São, no entanto, sinais fracos.
 
-\textbf{Generalização a temas novos.} Todos os modelos perdem 4 a 9 pontos de
-F1 da validação estratificada para a validação por tema. O vocabulário de tema
+\textbf{Generalização a temas novos.} Os quatro modelos da
+Tabela~\ref{tab:resultados} perdem 4 a 7 pontos de F1 da validação estratificada
+para a validação por tema; entre os \emph{embeddings} comparados, o modelo
+treinado para inglês é o que mais cai (8 a 9 pontos). O vocabulário de tema
 explica parte desta queda e também o salto do TF-IDF no teste oficial, onde os
 temas já foram vistos (0,71). Há ainda um efeito de grupo: em 5 dos 22 temas, o
 modelo atribui mais de 75\% das perguntas à mesma classe. O estilo do AMALIA
@@ -187,16 +202,23 @@ duas representações captam sinais diferentes.
 \section{Conclusões}
 % ~1/2 página
 
-\todo{Principais conclusões: até que ponto o estilo da pergunta revela o autor;
-que representação funciona melhor; limitações (poucos dados, sinal fraco, efeito
-do grupo).}
+O estilo de uma pergunta curta revela o seu autor apenas em parte: o melhor
+modelo chega a 0,65 de F1 macro na validação e a 0,71 no teste, contra 0,34 da
+classe maioritária. A forma da pergunta conta mais do que o seu significado, já
+que o TF-IDF supera os \emph{embeddings} em todos os cenários. Uma parte
+importante do sinal, porém, não é um estilo geral do LLM: é vocabulário de tema e
+o efeito do \emph{prompt} de cada grupo, que faz o estilo do AMALIA variar de tema
+para tema. As principais limitações são o tamanho dos dados (340 perguntas de
+treino), a fraqueza do sinal e um teste pequeno, em que cada erro vale cerca de
+1,2 pontos percentuais.
 
 \textbf{Ligação à Meta 3.} Na próxima meta vamos aplicar \emph{in-context
 learning} ao AMALIA e a outro LLM aberto, avaliando-os no mesmo conjunto de teste
 oficial, para os comparar diretamente com estes modelos supervisionados.
 
-\textbf{Declaração de uso de IA.} \todo{descrever onde e como foram usadas
-ferramentas de IA (p.\ ex.\ apoio ao código e à revisão do texto), e que todos os
-resultados foram verificados pelo grupo.}
+\textbf{Declaração de uso de IA.} Usámos o assistente Claude Code (Anthropic)
+como apoio à escrita do código, à organização do repositório e à revisão do
+texto. As decisões metodológicas, a interpretação dos resultados e o texto final
+são do grupo, e todos os resultados foram verificados correndo os notebooks.
 
 \end{document}
