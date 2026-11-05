@@ -138,16 +138,37 @@ tabela 2$\times$2).}
 \section{Análise}
 % ~3/4 de página
 
-\textbf{Termos mais discriminativos.} \todo{n-gramas com maior peso na regressão
-logística para cada classe, p.\ ex.\ aberturas como ``O que'' ou ``Qual país''
-nas \texttt{LLM}.}
+\textbf{Termos mais discriminativos.} Na regressão logística do Modelo A,
+14 dos 30 n-gramas de palavras com mais peso aparecem num só tema, muitas vezes
+em uma ou duas perguntas (``oeste'', ``felino'', ``primeiro filme''). É
+vocabulário de tema que o modelo decora. Só 8 aparecem em cinco ou mais temas e
+são candidatos a sinais de estilo: ``em'', ``qual'', ``que país'' e
+``conquistou'' puxam para \texttt{LLM}; ``os'', ``mais'' e ``com'' puxam para
+\texttt{HUM}. As expressões regulares confirmam estes sinais: as perguntas do LLM
+começam mais vezes por ``Em que'' (14,5\% contra 9,1\%) e por ``Qual'' (50,3\%
+contra 38,3\%); as humanas têm mais dígitos (14,3\% contra 5,5\%) e vírgulas
+(14,3\% contra 8,5\%). São, no entanto, sinais fracos.
 
-\textbf{Generalização a temas novos.} \todo{quanto cai cada modelo na validação
-por tema; que representação aguenta melhor e porquê.}
+\textbf{Generalização a temas novos.} Todos os modelos perdem 4 a 9 pontos de
+F1 da validação estratificada para a validação por tema. O vocabulário de tema
+explica parte desta queda e também o salto do TF-IDF no teste oficial, onde os
+temas já foram vistos (0,71). Há ainda um efeito de grupo: em 5 dos 22 temas, o
+modelo atribui mais de 75\% das perguntas à mesma classe. O estilo do AMALIA
+depende do \emph{prompt} de cada grupo: na Pintura, as perguntas \texttt{LLM}
+são curtas e em molde (``Em que país nasceu Frida Kahlo?'', 7,2 palavras em
+média) e o modelo diz \texttt{LLM} a 14 de 15; nos Vinhos, são longas e
+descritivas (13,8 palavras) e o modelo diz \texttt{HUM} a todas.
 
-\textbf{Erros.} \todo{5--10 perguntas mal classificadas, com comentário: p.\ ex.\
-perguntas humanas muito ``formulaicas'' ou perguntas do LLM com detalhes
-específicos.}
+\textbf{Erros.} No teste, 12 das 86 perguntas são erradas pelos quatro modelos.
+Há três causas principais. A primeira é o vocabulário de tema que engana:
+``edição'' só aparece em perguntas sobre os Jogos Olímpicos, quase sempre
+\texttt{LLM}, e leva ao erro na pergunta humana ``Em que edição é que as
+mulheres participaram pela primeira vez nos Jogos Olímpicos?''. A segunda são
+palavras ``humanas'' em perguntas do LLM: ``mais'' em ``Qual é o animal
+terrestre mais pesado do mundo?''. A terceira são perguntas sem marcas de
+estilo, como ``Quantos habitantes tem o distrito de Coimbra?'' (\texttt{HUM}).
+O TF-IDF e os \emph{embeddings} só coincidem em 14 erros, o que indica que as
+duas representações captam sinais diferentes.
 
 % ---------------------------------------------------------------------------
 \section{Conclusões}
