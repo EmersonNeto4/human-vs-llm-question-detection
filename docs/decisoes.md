@@ -46,7 +46,13 @@ Estatísticas das respostas no treino: comprimento médio de 27,6 caracteres (HU
 
 ## D3. Pré-processamento (5 nov. 2026)
 
-**Decisão:** remover a pergunta duplicada do treino. Fixar `random_state=42`.
+**Decisão:** remover do treino **as duas ocorrências** da única pergunta repetida. Fixar `random_state=42`.
+
+**Porquê:** a pergunta "Em que ano foi fundada a Universidade de Coimbra?" aparece duas vezes com **etiquetas contraditórias**: é HUM no grupo de História de Portugal e LLM no grupo de Tradições Académicas de Coimbra. Ficar com uma e apagar a outra seria escolher a etiqueta à sorte, por isso saem as duas. O treino fica com 340 perguntas (175 HUM, 165 LLM).
+
+**Para o relatório:** este caso mostra o limite da tarefa: a mesma pergunta pode ser escrita por um humano ou gerada pelo LLM.
+
+**Verificações feitas** (`notebooks/01_dados.ipynb`): não há valores em falta, não há repetidas no teste, não há perguntas em comum entre treino e teste, e cada tema pertence a um só grupo.
 
 ---
 

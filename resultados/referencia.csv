@@ -1,0 +1,4 @@
+modelo,cenario,accuracy,accuracy_std,f1_macro,f1_macro_std,precisao_HUM,precisao_HUM_std,recall_HUM,recall_HUM_std,precisao_LLM,precisao_LLM_std,recall_LLM,recall_LLM_std
+Classe maioritária,estratificada,0.5147058823529411,0.0,0.33980582524271846,0.0,0.5147058823529411,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+Classe maioritária,por_tema,0.5129741019214704,0.020082881902748553,0.3389340021464272,0.008750645610911698,0.5129741019214704,0.020082881902748553,1.0,0.0,0.0,0.0,0.0,0.0
+Classe maioritária,teste,0.5116279069767442,,0.3384615384615385,,0.5116279069767442,,1.0,,0.0,,0.0,
