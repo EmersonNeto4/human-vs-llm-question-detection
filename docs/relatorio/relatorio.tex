@@ -71,10 +71,14 @@ mais dígitos (25 contra 9) e mais vírgulas (25 contra 14).
 \section{Métodos}
 % ~1/2 página
 
-\textbf{Modelo A --- TF-IDF.} Representação esparsa com n-gramas de palavras
-(1--2) e de caracteres (2--5), seguida de regressão logística e LinearSVC.
-\todo{acrescentar MultinomialNB se for usado}. O parâmetro $C$ é escolhido por
-validação cruzada no treino.
+\textbf{Modelo A --- TF-IDF.} Representação esparsa com três variantes: n-gramas
+de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords}:
+num teste preliminar, removê-las fez cair o F1 por tema de 0,60 para 0,50, o que
+indica que as palavras funcionais são sinal de estilo. Os classificadores são a
+regressão logística e o LinearSVC. Para cada um, a variante e o parâmetro $C$
+($10^{-2}$ a $10^{2}$) são escolhidos pelo F1 macro na validação estratificada.
+Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
+(regressão logística).
 
 \textbf{Modelo B --- \emph{sentence embeddings}.} Cada pergunta é representada
 pelo seu \emph{embedding}, seguido de regressão logística. Comparamos um modelo
@@ -110,8 +114,8 @@ dados de treino de cada partição. A semente é fixa (42).
 Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
 \midrule
 Classe maioritária & 0,34 $\pm$ 0,00 & 0,34 $\pm$ 0,01 & 0,34 \\
-TF-IDF + Reg.\ logística & \todo{0,65 $\pm$ 0,04} & \todo{0,59 $\pm$ 0,03} & \todo{0,72} \\
-TF-IDF + LinearSVC & \todo{} & \todo{} & \todo{} \\
+TF-IDF + Reg.\ logística & 0,64 $\pm$ 0,06 & 0,61 $\pm$ 0,01 & 0,71 \\
+TF-IDF + LinearSVC & 0,65 $\pm$ 0,07 & 0,58 $\pm$ 0,03 & 0,71 \\
 \emph{Embeddings} (inglês) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
 \emph{Embeddings} (multilingue) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
 \emph{Embeddings} (português) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
