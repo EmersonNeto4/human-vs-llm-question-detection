@@ -13,7 +13,7 @@ Classificar cada **pergunta** do conjunto de dados compilado pelos docentes como
 
 ## Estrutura
 
-```
+```text
 data/                    conjunto de dados dos docentes (treino e teste)
 notebooks/               notebooks das experiências
 docs/
@@ -36,13 +36,29 @@ Colunas: `Autor` (grupo que criou a pergunta), `Tema`, `Pergunta`, `Método` (et
 
 ## Como correr
 
-```bash
+**Windows (PowerShell):**
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate          # Windows (Linux/macOS: source .venv/bin/activate)
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python -m spacy download pt_core_news_sm
 jupyter notebook notebooks/
 ```
+
+Se o PowerShell bloquear o `Activate.ps1`, correr primeiro `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+**macOS (Terminal):**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m spacy download pt_core_news_sm
+jupyter notebook notebooks/
+```
+
+No macOS usa-se `python3` para criar o ambiente, porque `python` pode não existir. Depois de ativar o ambiente, `python` e `pip` já apontam para o `.venv`. Se `python3` não existir, instalar com `brew install python` ou a partir de python.org. Para sair do ambiente: `deactivate` (igual nos dois sistemas).
 
 Também corre no Google Colab: basta carregar a pasta `data/` e instalar o `requirements.txt`.
 
@@ -59,6 +75,45 @@ Também se pode carregar no Overleaf. O limite é de **3 páginas**.
 
 ## Fluxo de trabalho
 
-- Cada um trabalha num ramo próprio (p. ex. `modelo-a`, `modelo-b`) e junta ao `main` por *pull request*.
+### Ramos
+
+```text
+main      versões entregues (Meta 2, Meta 3); só recebe merges da dev
+ └─ dev   ramo de integração (ramo por omissão no GitHub)
+     ├─ bloco-1-dados
+     ├─ modelo-a-tfidf
+     ├─ modelo-b-embeddings
+     └─ relatorio ...
+```
+
+- **Ninguém faz push direto para a `main` nem para a `dev`.**
+- Cada bloco ou funcionalidade tem o seu ramo, criado a partir da `dev`, e volta para a `dev` por *pull request*. O outro elemento revê antes do merge.
+- A `dev` passa para a `main` por *pull request* só antes de cada entrega.
+- Nomes dos ramos: minúsculas com hífens, a começar pelo bloco ou assunto (`bloco-1-dados`, `modelo-a-tfidf`, `relatorio-resultados`).
+
+O plano gratuito do GitHub não bloqueia pushes diretos em repositórios privados, por isso esta regra depende de nós.
+
+### Comandos do dia a dia
+
+```bash
+# começar um bloco novo
+git switch dev
+git pull
+git switch -c bloco-1-dados
+
+# guardar e enviar o trabalho
+git add <ficheiros>
+git commit -m "Carrega dados e cria partições"
+git push -u origin bloco-1-dados
+
+# abrir o pull request para a dev
+gh pr create --base dev
+```
+
+Depois do merge, apagar o ramo e voltar à `dev` atualizada (`git switch dev && git pull`).
+
+### Outras regras
+
 - As decisões novas vão para [docs/decisoes.md](docs/decisoes.md), com a data e o motivo.
+- **Notebooks:** antes de fazer commit, limpar os outputs pesados ou correr o notebook de raiz, para os *diffs* não ficarem enormes. Evitar que os dois editem o mesmo notebook ao mesmo tempo, porque os conflitos em `.ipynb` são difíceis de resolver.
 - Não se fazem commits de modelos treinados nem de *embeddings* guardados em disco (ver `.gitignore`). O enunciado pede para entregar só código e relatório.

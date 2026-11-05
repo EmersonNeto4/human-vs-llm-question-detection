@@ -32,6 +32,13 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - As decisões novas são registadas em `docs/decisoes.md`, com data, motivo e evidência.
 - O relatório está em `docs/relatorio/relatorio.tex`. Os números nas tabelas vêm dos notebooks, nunca inventados. Os valores provisórios ficam marcados com `\todo{}`.
 
+## Git
+
+- **Nunca fazer commit nem push diretamente para a `main` ou a `dev`.**
+- Cada bloco ou funcionalidade tem o seu ramo, criado a partir da `dev` atualizada (p. ex. `bloco-1-dados`, `modelo-a-tfidf`). O *pull request* vai para a `dev` (`gh pr create --base dev`).
+- A `dev` só passa para a `main` antes de uma entrega, por *pull request*.
+- O grupo trabalha em Windows (Emerson) e macOS (Gonçalo). Os caminhos no código são relativos e usam `pathlib` ou `/`, nunca `\`.
+
 ## Estrutura
 
 - `data/`: TSV de treino e teste (não alterar)
