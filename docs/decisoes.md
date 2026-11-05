@@ -139,20 +139,74 @@ O MiniLM-L12 e o mpnet empatam na estratificada. O teste rápido aponta para o M
 
 ---
 
-## D10. Regressão logística com `tol=1e-8` (5 nov. 2026)
+## D10. Os mesmos classificadores nas duas representações (5 nov. 2026)
 
-**Decisão:** em todos os modelos com `LogisticRegression` usa-se `tol=1e-8` e `max_iter=20000`. Isto inclui o Modelo A.
+**Decisão:** o Modelo A (TF-IDF) e o Modelo B (*embeddings*) usam **os mesmos dois classificadores**: regressão logística e LinearSVC. Em cada combinação, o `C` é escolhido pela validação estratificada. Se o `MultinomialNB` entrar (D8), fica só no Modelo A, porque não aceita os valores negativos dos *embeddings*.
 
-**Porquê:** com `C` alto, o treino fica separável a 100% (centenas de dimensões para 272 perguntas por partição). Com a tolerância por omissão (`tol=1e-4`), o `lbfgs` para antes de chegar ao ótimo. Assim, diferenças mínimas nos dados de entrada mudam o resultado, como as que existem entre Windows e macOS ou conforme a ordem em que os *embeddings* são calculados. Com `tol=1e-8` chega-se ao ótimo, que é único, e o resultado deixa de depender dessas diferenças.
+**Porquê:** com os mesmos classificadores, uma diferença de resultado deve-se à representação e não ao classificador. É o que pede a Ficha 5, Exercício 3.2: *"compare o resultado dos mesmos classificadores, agora com a nova representação"*.
 
-**Evidência** (Modelo B, MiniLM-L12, `C=100`, F1 macro na estratificada; perturbações de 1e-6 nos vetores):
+**O que muda:** alarga a D5. No `03_modelo_b`, além da regressão logística, entra o LinearSVC.
 
-| `tol` | Sem perturbação | Com perturbação (3 repetições) |
+**Tabela final do relatório** (representação × classificador):
+
+| Representação | Classificador |
+| --- | --- |
+| (referência: classe maioritária) | — |
+| TF-IDF | Regressão logística |
+| TF-IDF | LinearSVC |
+| *Embeddings* (o melhor da D5) | Regressão logística |
+| *Embeddings* (o melhor da D5) | LinearSVC |
+
+---
+
+## D11. Modelo A: sem Naive Bayes; variante e `C` escolhidos pela validação (5 nov. 2026)
+
+**Decisão:**
+
+- **O `MultinomialNB` não entra** (fecha a D8). A tabela fica simétrica: os mesmos dois classificadores nas duas representações (D10).
+- **A variante do TF-IDF é tratada como hiperparâmetro.** Testam-se três (só palavras 1–2, só caracteres 2–5 `char_wb`, palavras + caracteres) × `C` ∈ {0,01; 0,1; 1; 10; 100}. Escolhe-se, para cada classificador, a combinação com maior F1 macro médio **na validação estratificada**.
+
+**Resultado** (`notebooks/02_modelo_a.ipynb`):
+
+| Classificador | Variante escolhida | `C` | Estratificada | Por tema | Teste |
+| --- | --- | --- | --- | --- | --- |
+| LinearSVC | caracteres | 10 | 0,65 ± 0,07 | 0,58 ± 0,03 | 0,71 |
+| Regressão logística | palavras + caracteres | 100 | 0,64 ± 0,06 | 0,61 ± 0,01 | 0,71 |
+
+**Observação:** todas as combinações (exceto `C = 0,01`) ficam entre 0,63 e 0,65 na estratificada, dentro do desvio. A escolha da variante e do `C` pouco importa. Os termos com mais peso são em boa parte vocabulário de tema, o que explica a queda na validação por tema.
+
+---
+
+## D12. Modelo B: regressão logística e LinearSVC com `tol=1e-8` (5 nov. 2026)
+
+**Decisão:** no Modelo B, a regressão logística usa `tol=1e-8` e `max_iter=20000`, e o LinearSVC usa `tol=1e-8` e `max_iter=100000`. No Modelo A não é obrigatório: lá o efeito é desprezável.
+
+**Porquê:** com `C` alto, o treino fica separável a 100% (centenas de dimensões para 272 perguntas por partição). Com a tolerância por omissão (`tol=1e-4`), o otimizador para antes de chegar ao ótimo. Nos *embeddings*, os vetores mudam ligeiramente (cerca de 1e-6) conforme a ordem e o tamanho dos lotes do `encode`, e também entre Windows e macOS. Com `tol=1e-4`, essas diferenças mudam o resultado; com `tol=1e-8` chega-se ao ótimo, que é único, e deixam de mudar. O TF-IDF é determinístico (o mesmo texto dá sempre os mesmos números), por isso no Modelo A esta fonte de variação não existe.
+
+**Evidência** (F1 macro na validação estratificada):
+
+| Caso | `tol` por omissão | `tol=1e-8` |
 | --- | --- | --- |
-| `1e-4` (por omissão) | 0,5923 | 0,5923 / 0,5950 / 0,5923 |
-| `1e-8` | 0,6038 | 0,6038 / 0,6038 / 0,6038 |
+| Modelo B, MiniLM-L12 + RegLog `C=100`, sem perturbação e com 3 perturbações de 1e-6 | 0,5923 / 0,5923 / 0,5950 / 0,5923 | 0,6038 nas quatro |
+| Modelo B, MiniLM-L12 + LinearSVC `C=10` | 0,5923 (16 avisos de convergência) | 0,5983 (sem avisos) |
+| Modelo A, TF-IDF palavras + caracteres + RegLog `C=100` | 0,6441 ± 0,058 (por tema 0,6061) | 0,6440 ± 0,067 (por tema 0,6021) |
 
 Na primeira versão do `03_modelo_b`, com `tol=1e-4`, a grelha e o `avaliacao.avaliar` deram valores diferentes para o mesmo modelo na mesma execução (0,598 contra 0,595). Com `tol=1e-8` coincidem, e duas execuções seguidas dão CSV idênticos.
+
+---
+
+## D13. Modelo B: *embeddings* e `C` escolhidos pela validação (5 nov. 2026)
+
+**Decisão:** tal como a variante do TF-IDF no Modelo A (D11), **o modelo de *embeddings* é tratado como hiperparâmetro**. Testam-se os quatro da D5 × `C` ∈ {0,01; 0,1; 1; 10; 100}, com os dois classificadores da D10. Escolhe-se, para cada classificador, a combinação com maior F1 macro médio **na validação estratificada**.
+
+**Resultado** (`notebooks/03_modelo_b.ipynb`): os dois classificadores escolhem o mesmo modelo, o `paraphrase-multilingual-MiniLM-L12-v2`.
+
+| Classificador | *Embeddings* escolhidos | `C` | Estratificada | Por tema | Teste |
+| --- | --- | --- | --- | --- | --- |
+| Regressão logística | MiniLM-L12 (multilingue) | 100 | 0,60 ± 0,05 | 0,56 ± 0,07 | 0,58 |
+| LinearSVC | MiniLM-L12 (multilingue) | 10 | 0,60 ± 0,07 | 0,56 ± 0,08 | 0,59 |
+
+**Observação:** os quatro modelos ficam entre 0,55 e 0,60 na estratificada, quase todos dentro do desvio. O MiniLM-L12 é o que menos cai na validação por tema. O mpnet é o melhor no teste (0,61 e 0,63), mas o teste não serve para escolher. O Serafim (português) é o último. Os *embeddings* ficam abaixo do TF-IDF nos três cenários, sobretudo no teste (0,58–0,59 contra 0,71).
 
 ---
 
