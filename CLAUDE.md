@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+Contexto para o Claude Code neste repositório.
+
+## O projeto
+
+Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Emerson Neto e Gonçalo Bento. O enunciado está em `docs/enunciado_projeto.pdf`.
+
+- **Meta 2 (atual):** classificar perguntas por autor (`HUM` vs `LLM`) com pelo menos dois modelos supervisionados com representações diferentes. Entrega a 6 nov. 2026, defesa a 9 nov. 2026. Relatório com máximo de **3 páginas**.
+- **Meta 3 (a seguir):** a mesma tarefa com *in-context learning*, com o AMALIA (`teex/amalia:q4_K_M` via Ollama) e outro LLM aberto com menos de 21B parâmetros, comparada com os resultados da Meta 2. Relatório final com máximo de 7 páginas mais referências.
+
+## Regras que não se mudam sem falar com o grupo
+
+- **A entrada do modelo é só a coluna `Pergunta`.** O enunciado define a tarefa sobre as perguntas. As respostas foram testadas e não ajudam (ver `docs/decisoes.md`, D1).
+- **A etiqueta é a coluna `Método`** (`HUM`/`LLM`).
+- **Avaliação em três cenários**, todos com o mesmo protocolo:
+  1. validação cruzada estratificada com 5 partições, só no treino (escolha de hiperparâmetros);
+  2. `GroupKFold` por `Tema`, só no treino (temas e grupos nunca vistos);
+  3. conjunto de teste oficial (`data/dataset_PLN_test.tsv`), usado só para o resultado final.
+- **Nunca usar o conjunto de teste para escolher hiperparâmetros ou modelos.**
+- Os vetorizadores e escaladores são ajustados só nos dados de treino de cada partição: usar `Pipeline` do scikit-learn.
+- **Semente fixa:** `random_state=42` em tudo.
+- Remover a pergunta duplicada do treino antes de criar as partições.
+- **Métricas:** *accuracy*, F1 macro, precisão e recall por classe; média ± desvio nas partições; referência da classe maioritária.
+
+## Convenções
+
+- **Língua:** português europeu em todo o texto (notebooks, comentários, docs, relatório). Termos técnicos em inglês ficam em itálico no relatório (*embeddings*, *fine-tuning*).
+- **Código:** Python 3, scikit-learn, NLTK, spaCy (`pt_core_news_sm`), sentence-transformers. O estilo segue as fichas das aulas (ver `docs/aulas.md`), porque os docentes conhecem esse código.
+- Os notebooks têm de correr do início ao fim sem erros (requisito de entrega).
+- Não se fazem commits de modelos treinados, *embeddings* em cache ou ficheiros grandes.
+- As decisões novas são registadas em `docs/decisoes.md`, com data, motivo e evidência.
+- O relatório está em `docs/relatorio/relatorio.tex`. Os números nas tabelas vêm dos notebooks, nunca inventados. Os valores provisórios ficam marcados com `\todo{}`.
+
+## Estrutura
+
+- `data/`: TSV de treino e teste (não alterar)
+- `notebooks/`: experiências
+- `docs/plano.md`: plano e divisão de tarefas
+- `docs/decisoes.md`: registo de decisões
+- `docs/aulas.md`: material das aulas a reaproveitar
+- `docs/relatorio/`: relatório em LaTeX

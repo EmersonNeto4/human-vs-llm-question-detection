@@ -1,0 +1,156 @@
+% Relatório da Meta 2 — PLN 2026/27
+% Limite: 3 páginas. Compilar com pdflatex (ou no Overleaf).
+% Tudo o que está a vermelho (\todo{...}) é provisório e tem de ser substituído
+% pelos valores finais dos notebooks.
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\setlist{nosep}
+\captionsetup{font=small}
+\setlength{\parskip}{0.3em}
+
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{\vspace{-1.5cm}Classificação de perguntas por autor: humano ou LLM\\
+\large Processamento de Linguagem Natural 2026/27 --- Meta 2}
+\author{Emerson Neto (\todo{n.º}) \and Gonçalo Bento (\todo{n.º})}
+\date{\vspace{-0.5em}6 de novembro de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+% ---------------------------------------------------------------------------
+\section{Introdução}
+% ~1/4 de página
+
+Na Meta 1, cada grupo criou perguntas de cultura geral sobre um tema: pelo menos
+10 escritas pelos alunos e pelo menos 10 geradas pelo LLM AMALIA. Nesta meta
+treinamos modelos de aprendizagem supervisionada para distinguir as perguntas
+humanas (\texttt{HUM}) das geradas pelo LLM (\texttt{LLM}). A questão de fundo é
+se o estilo de uma pergunta curta chega para revelar o seu autor e se esse sinal
+se mantém em temas que o modelo nunca viu.
+
+% ---------------------------------------------------------------------------
+\section{Dados}
+% ~1/4 de página
+
+Usamos o conjunto compilado pelos docentes, já dividido em treino (342 perguntas:
+176 \texttt{HUM}, 166 \texttt{LLM}) e teste (86 perguntas: 44 \texttt{HUM},
+42 \texttt{LLM}). Há 22 temas, cada um criado por um grupo diferente, e todos
+aparecem nos dois conjuntos. As classes estão equilibradas: a classe maioritária
+dá uma \emph{accuracy} de cerca de 51\%. Removemos uma pergunta duplicada no
+treino.
+
+\textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
+enunciado. Testámos juntar a resposta: o F1 macro não melhora (0,64 contra 0,65
+na validação cruzada) e a resposta sozinha fica ao nível do acaso (0,50). Isto é
+coerente com o facto de as respostas terem sido verificadas e, em muitos casos,
+corrigidas pelos alunos. \todo{confirmar valores no notebook final}
+
+As diferenças superficiais entre as classes são pequenas: em média, 11,9 palavras
+por pergunta nas \texttt{HUM} e 11,2 nas \texttt{LLM}. As perguntas humanas têm
+mais dígitos (25 contra 9) e mais vírgulas (25 contra 14).
+
+% ---------------------------------------------------------------------------
+\section{Métodos}
+% ~1/2 página
+
+\textbf{Modelo A --- TF-IDF.} Representação esparsa com n-gramas de palavras
+(1--2) e de caracteres (2--5), seguida de regressão logística e LinearSVC.
+\todo{acrescentar MultinomialNB se for usado}. O parâmetro $C$ é escolhido por
+validação cruzada no treino.
+
+\textbf{Modelo B --- \emph{sentence embeddings}.} Cada pergunta é representada
+pelo seu \emph{embedding}, seguido de regressão logística. Comparamos um modelo
+treinado para inglês (\texttt{all-MiniLM-L6-v2}), um multilingue
+(\texttt{paraphrase-multilingual-mpnet-base-v2}) e um para português
+(Serafim). \todo{confirmar modelos usados}
+
+\todo{Modelo C (opcional): modelos de linguagem de bigramas por classe,
+classificação pela menor perplexidade.}
+
+\textbf{Avaliação.} Usamos três cenários:
+(i)~validação cruzada estratificada com 5 partições no treino, usada para escolher
+hiperparâmetros;
+(ii)~validação por tema (\texttt{GroupKFold} com o tema como grupo) no treino.
+Como cada tema pertence a um só grupo, este cenário testa temas e estilos de
+grupos nunca vistos;
+(iii)~o conjunto de teste oficial, usado apenas para o resultado final.
+Reportamos \emph{accuracy}, F1 macro e precisão/recall por classe (média $\pm$
+desvio nas partições). Todos os passos de representação são ajustados só aos
+dados de treino de cada partição. A semente é fixa (42).
+
+% ---------------------------------------------------------------------------
+\section{Resultados}
+% ~3/4 de página
+
+\begin{table}[h]
+\centering
+\small
+\caption{F1 macro nos três cenários de avaliação (média $\pm$ desvio nas partições).}
+\label{tab:resultados}
+\begin{tabular}{lccc}
+\toprule
+Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
+\midrule
+Classe maioritária & \todo{0,34} & \todo{0,34} & \todo{0,34} \\
+TF-IDF + Reg.\ logística & \todo{0,65 $\pm$ 0,04} & \todo{0,59 $\pm$ 0,03} & \todo{0,72} \\
+TF-IDF + LinearSVC & \todo{} & \todo{} & \todo{} \\
+\emph{Embeddings} (inglês) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
+\emph{Embeddings} (multilingue) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
+\emph{Embeddings} (português) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Parágrafo com os resultados principais: melhor modelo, diferença entre
+representações, queda da validação estratificada para a validação por tema.}
+
+\todo{Matriz de confusão do melhor modelo no teste oficial (figura pequena ou
+tabela 2$\times$2).}
+
+% ---------------------------------------------------------------------------
+\section{Análise}
+% ~3/4 de página
+
+\textbf{Termos mais discriminativos.} \todo{n-gramas com maior peso na regressão
+logística para cada classe, p.\ ex.\ aberturas como ``O que'' ou ``Qual país''
+nas \texttt{LLM}.}
+
+\textbf{Generalização a temas novos.} \todo{quanto cai cada modelo na validação
+por tema; que representação aguenta melhor e porquê.}
+
+\textbf{Erros.} \todo{5--10 perguntas mal classificadas, com comentário: p.\ ex.\
+perguntas humanas muito ``formulaicas'' ou perguntas do LLM com detalhes
+específicos.}
+
+% ---------------------------------------------------------------------------
+\section{Conclusões}
+% ~1/2 página
+
+\todo{Principais conclusões: até que ponto o estilo da pergunta revela o autor;
+que representação funciona melhor; limitações (poucos dados, sinal fraco, efeito
+do grupo).}
+
+\textbf{Ligação à Meta 3.} Na próxima meta vamos aplicar \emph{in-context
+learning} ao AMALIA e a outro LLM aberto, avaliando-os no mesmo conjunto de teste
+oficial, para os comparar diretamente com estes modelos supervisionados.
+
+\textbf{Declaração de uso de IA.} \todo{descrever onde e como foram usadas
+ferramentas de IA (p.\ ex.\ apoio ao código e à revisão do texto), e que todos os
+resultados foram verificados pelo grupo.}
+
+\end{document}

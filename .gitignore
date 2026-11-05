@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Modelos, embeddings e caches (não se entregam)
+models/
+cache/
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.pt
+*.bin
+*.safetensors
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

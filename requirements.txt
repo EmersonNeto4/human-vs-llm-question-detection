@@ -1,0 +1,9 @@
+numpy
+pandas
+python-dateutil
+scikit-learn
+matplotlib
+nltk
+spacy
+sentence-transformers
+jupyter
