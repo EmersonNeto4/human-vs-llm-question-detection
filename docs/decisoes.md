@@ -56,13 +56,96 @@ Estatísticas das respostas no treino: comprimento médio de 27,6 caracteres (HU
 
 ---
 
-## Propostas em aberto (por decidir entre os dois)
+## Nota sobre a evidência das decisões D4 a D9
+
+Teste rápido feito a 5 nov. 2026, só no treino: validação estratificada e validação por tema, com as partições de `src.dados` e o `avaliacao.validar`, sem afinação. **O conjunto de teste não foi usado.** Os valores são de F1 macro. Com 340 perguntas, o desvio entre partições anda pelos ±0,05, por isso diferenças menores são ruído. Os números do relatório vêm dos notebooks, não daqui.
+
+Referência: TF-IDF (palavras 1–2 + caracteres 2–5) + regressão logística (`C=10`): **0,64 ± 0,06** na estratificada e **0,59 ± 0,02** por tema.
+
+---
+
+## D4. *Stopwords*: não se removem (5 nov. 2026)
+
+**Decisão:** no TF-IDF, as *stopwords* ficam.
+
+**Porquê:** as palavras funcionais são sinal de estilo. Removê-las tira informação ao modelo.
+
+**Evidência:**
+
+| TF-IDF | Estratificada | Por tema |
+| --- | --- | --- |
+| Só palavras, com *stopwords* | 0,63 ± 0,06 | 0,60 ± 0,04 |
+| Só palavras, sem *stopwords* | 0,63 ± 0,02 | 0,50 ± 0,02 |
+| Palavras + caracteres, sem *stopwords* nas palavras | 0,63 ± 0,06 | 0,56 ± 0,03 |
+
+**Para o relatório:** uma frase nos Métodos, com esta evidência.
+
+---
+
+## D5. Modelo B: comparar quatro *sentence embeddings* (5 nov. 2026)
+
+**Decisão:** o Modelo B compara quatro modelos, todos com regressão logística: `all-MiniLM-L6-v2` (inglês), `paraphrase-multilingual-MiniLM-L12-v2` (o do plano), `paraphrase-multilingual-mpnet-base-v2` (multilingue) e Serafim `PORTULAN/serafim-100m-portuguese-pt-sentence-encoder` (português). Escolhem-se o modelo e o `C` pela validação estratificada, no `03_modelo_b`.
+
+**Porquê:** custa pouco (segundos por modelo) e segue a Ficha 5, Exercício 3.2.
+
+**Evidência** (`C=10`):
+
+| Modelo | Estratificada | Por tema |
+| --- | --- | --- |
+| `all-MiniLM-L6-v2` | 0,56 ± 0,06 | 0,51 ± 0,03 |
+| `paraphrase-multilingual-MiniLM-L12-v2` | 0,58 ± 0,05 | 0,57 ± 0,08 |
+| `paraphrase-multilingual-mpnet-base-v2` | 0,58 ± 0,05 | 0,52 ± 0,05 |
+| Serafim 100m | 0,55 ± 0,06 | 0,50 ± 0,05 |
+
+O MiniLM-L12 e o mpnet empatam na estratificada. O teste rápido aponta para o MiniLM-L12, que é também o que generaliza melhor por tema.
+
+**Para o relatório:** os quatro *embeddings* ficam abaixo do TF-IDF. Estes modelos captam o significado da pergunta e não a forma de a escrever, e é a forma que distingue HUM de LLM. O modelo treinado em português (Serafim) não ajuda.
+
+---
+
+## D6. Modelo C (modelos de linguagem de bigramas): não se faz (5 nov. 2026)
+
+**Decisão:** não se faz o Modelo C.
+
+**Porquê:** fica ao nível do acaso, e com a entrega a 6 nov. e o limite de 3 páginas não compensa. Com cerca de 170 perguntas por classe há poucos dados para estimar bigramas.
+
+**Evidência:** bigramas com `Laplace`, classificando pela menor perplexidade: 0,53 ± 0,04 na estratificada e 0,47 ± 0,08 por tema. O `KneserNeyInterpolated` não foi testado, por ser bastante mais lento.
+
+---
+
+## D7. Classes gramaticais: só uma frase na análise (5 nov. 2026)
+
+**Decisão:** o TF-IDF sobre sequências de classes gramaticais (spaCy) não entra na tabela de resultados. Fica uma frase na Análise.
+
+**Porquê:** a hipótese era que uma representação sem tema generalizasse melhor para temas novos. Não se confirmou: na validação por tema fica ao nível do acaso. O sinal HUM/LLM está nas palavras, não na estrutura sintática.
+
+**Evidência:** classes gramaticais 1–3 + regressão logística (`C=10`): 0,58 ± 0,08 na estratificada e 0,50 ± 0,05 por tema.
+
+---
+
+## D8. `MultinomialNB` no Modelo A: opcional (5 nov. 2026)
+
+**Decisão:** o `MultinomialNB` pode entrar como classificador extra no Modelo A (Ficha 3, Exercício 2.2). Fica ao critério do Emerson, que faz o Modelo A. O plano já compara a regressão logística com o LinearSVC.
+
+**Evidência:** TF-IDF (palavras + caracteres) + `MultinomialNB`: 0,63 ± 0,07 na estratificada e 0,53 ± 0,03 por tema, abaixo da regressão logística, sobretudo por tema.
+
+---
+
+## D9. Expressões regulares: só para a análise (5 nov. 2026)
+
+**Decisão:** as características por expressões regulares (Ficha 2) servem só para a secção de Análise, não como modelo: dígitos, vírgulas, aspas e palavra inicial.
+
+**Porquê:** são baratas e fáceis de interpretar, e complementam os termos com mais peso no TF-IDF. Como modelo seriam fracas: os dígitos, por exemplo, aparecem em cerca de 10% das perguntas do treino (25 HUM contra 9 LLM).
+
+---
+
+## Propostas (todas decididas a 5 nov. 2026)
 
 Vêm das fichas das aulas (ver `aulas.md`).
 
-- [ ] **Modelo B:** comparar três *sentence embeddings*: inglês (`all-MiniLM-L6-v2`), multilingue (`paraphrase-multilingual-mpnet-base-v2`) e português (Serafim `PORTULAN/serafim-100m-portuguese-pt-sentence-encoder`). O plano original tinha só o `paraphrase-multilingual-MiniLM-L12-v2`.
-- [ ] **Modelo C (extra barato):** modelos de linguagem de bigramas por classe (`nltk.lm`, com `Laplace` ou `KneserNeyInterpolated`), classificando pela menor perplexidade. Fazer antes do BERTimbau.
-- [ ] **Representação sem tema:** TF-IDF sobre sequências de classes gramaticais (spaCy). Comparar na validação por tema.
-- [ ] **Stopwords:** comparar com e sem remoção. Hipótese: as palavras funcionais são sinal de estilo, por isso removê-las piora.
-- [ ] **Classificadores extra no Modelo A:** `MultinomialNB` (Ficha 3, Exercício 2.2).
-- [ ] **Características por expressões regulares para a análise:** dígitos (25 HUM contra 9 LLM no treino), vírgulas (25 contra 14), palavra inicial ("O que": 11 LLM).
+- [x] **Modelo B:** comparar três *sentence embeddings*: inglês (`all-MiniLM-L6-v2`), multilingue (`paraphrase-multilingual-mpnet-base-v2`) e português (Serafim `PORTULAN/serafim-100m-portuguese-pt-sentence-encoder`). O plano original tinha só o `paraphrase-multilingual-MiniLM-L12-v2`. → **Sim, os quatro (D5).**
+- [x] **Modelo C (extra barato):** modelos de linguagem de bigramas por classe (`nltk.lm`, com `Laplace` ou `KneserNeyInterpolated`), classificando pela menor perplexidade. Fazer antes do BERTimbau. → **Não (D6).**
+- [x] **Representação sem tema:** TF-IDF sobre sequências de classes gramaticais (spaCy). Comparar na validação por tema. → **Só uma frase na análise (D7).**
+- [x] **Stopwords:** comparar com e sem remoção. Hipótese: as palavras funcionais são sinal de estilo, por isso removê-las piora. → **Confirmado, ficam (D4).**
+- [x] **Classificadores extra no Modelo A:** `MultinomialNB` (Ficha 3, Exercício 2.2). → **Opcional, decide o Emerson (D8).**
+- [x] **Características por expressões regulares para a análise:** dígitos (25 HUM contra 9 LLM no treino), vírgulas (25 contra 14), palavra inicial ("O que": 11 LLM). → **Sim, só na análise (D9).**
