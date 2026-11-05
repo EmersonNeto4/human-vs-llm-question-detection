@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | 1. Dados | Carregar os dois TSV, remover duplicados (há 1 pergunta repetida no treino), contar HUM/LLM e perguntas por tema, criar as partições (estratificadas e por tema) no treino | Emerson | 45 min |
 | 2. Modelo A | TF-IDF (palavras 1–2 + caracteres 2–5) + regressão logística e LinearSVC, com pequena pesquisa de `C` na validação cruzada | Emerson | 1 h |
-| 3. Modelo B | *Embeddings* `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers) + regressão logística, com as mesmas partições | Colega | 1 h |
+| 3. Modelo B | *Embeddings* (sentence-transformers) + regressão logística, com as mesmas partições: comparar `all-MiniLM-L6-v2`, `paraphrase-multilingual-MiniLM-L12-v2`, `paraphrase-multilingual-mpnet-base-v2` e Serafim (ver [decisoes.md](decisoes.md), D5) | Colega | 1 h |
 | 4. Extra (só se sobrar tempo) | *Fine-tuning* do BERTimbau (`neuralmind/bert-base-portuguese-cased`), 3 épocas no Colab com GPU | Colega | 1–1,5 h |
 | 5. Avaliação | Referência com a classe maioritária (≈ 51%); *accuracy*, F1 macro, precisão/recall por classe; média ± desvio nas partições; resultados no teste oficial; matriz de confusão no teste oficial | Os dois | 45 min |
 | 6. Análise | Termos com maior peso no TF-IDF (p. ex. aberturas formulaicas), comprimento das perguntas, 5–10 erros comentados, queda de desempenho da validação estratificada para a validação por tema | Os dois | 1 h |
