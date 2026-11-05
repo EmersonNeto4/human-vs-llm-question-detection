@@ -80,14 +80,16 @@ regressão logística e o LinearSVC. Para cada um, a variante e o parâmetro $C$
 Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
 (regressão logística).
 
-\textbf{Modelo B --- \emph{sentence embeddings}.} Cada pergunta é representada
-pelo seu \emph{embedding}, seguido de regressão logística. Comparamos um modelo
-treinado para inglês (\texttt{all-MiniLM-L6-v2}), um multilingue
-(\texttt{paraphrase-multilingual-mpnet-base-v2}) e um para português
-(Serafim). \todo{confirmar modelos usados}
-
-\todo{Modelo C (opcional): modelos de linguagem de bigramas por classe,
-classificação pela menor perplexidade.}
+\textbf{Modelo B --- \emph{sentence embeddings}.} Representação densa: cada
+pergunta é representada pelo seu \emph{embedding}, calculado por um modelo
+pré-treinado. Usamos os mesmos dois classificadores do Modelo A, para que uma
+diferença de resultado se deva só à representação. Comparamos quatro modelos de
+\emph{embeddings}: um treinado para inglês (\texttt{all-MiniLM-L6-v2}), dois
+multilingues (\texttt{paraphrase-multilingual-MiniLM-L12-v2} e
+\texttt{paraphrase-multilingual-mpnet-base-v2}) e um para português (Serafim).
+O modelo de \emph{embeddings} e $C$ são escolhidos como no Modelo A. Os dois
+classificadores ficaram com o MiniLM-L12 multilingue ($C=100$ na regressão
+logística, $C=10$ no LinearSVC).
 
 \textbf{Avaliação.} Usamos três cenários:
 (i)~validação cruzada estratificada com 5 partições no treino, usada para escolher
@@ -116,9 +118,8 @@ Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
 Classe maioritária & 0,34 $\pm$ 0,00 & 0,34 $\pm$ 0,01 & 0,34 \\
 TF-IDF + Reg.\ logística & 0,64 $\pm$ 0,06 & 0,61 $\pm$ 0,01 & 0,71 \\
 TF-IDF + LinearSVC & 0,65 $\pm$ 0,07 & 0,58 $\pm$ 0,03 & 0,71 \\
-\emph{Embeddings} (inglês) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
-\emph{Embeddings} (multilingue) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
-\emph{Embeddings} (português) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
+\emph{Embeddings} + Reg.\ logística & 0,60 $\pm$ 0,05 & 0,56 $\pm$ 0,07 & 0,58 \\
+\emph{Embeddings} + LinearSVC & 0,60 $\pm$ 0,07 & 0,56 $\pm$ 0,08 & 0,59 \\
 \bottomrule
 \end{tabular}
 \end{table}
