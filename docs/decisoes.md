@@ -159,6 +159,24 @@ O MiniLM-L12 e o mpnet empatam na estratificada. O teste rápido aponta para o M
 
 ---
 
+## D11. Modelo A: sem Naive Bayes; variante e `C` escolhidos pela validação (5 nov. 2026)
+
+**Decisão:**
+
+- **O `MultinomialNB` não entra** (fecha a D8). A tabela fica simétrica: os mesmos dois classificadores nas duas representações (D10).
+- **A variante do TF-IDF é tratada como hiperparâmetro.** Testam-se três (só palavras 1–2, só caracteres 2–5 `char_wb`, palavras + caracteres) × `C` ∈ {0,01; 0,1; 1; 10; 100}. Escolhe-se, para cada classificador, a combinação com maior F1 macro médio **na validação estratificada**.
+
+**Resultado** (`notebooks/02_modelo_a.ipynb`):
+
+| Classificador | Variante escolhida | `C` | Estratificada | Por tema | Teste |
+| --- | --- | --- | --- | --- | --- |
+| LinearSVC | caracteres | 10 | 0,65 ± 0,07 | 0,58 ± 0,03 | 0,71 |
+| Regressão logística | palavras + caracteres | 100 | 0,64 ± 0,06 | 0,61 ± 0,01 | 0,71 |
+
+**Observação:** todas as combinações (exceto `C = 0,01`) ficam entre 0,63 e 0,65 na estratificada, dentro do desvio. A escolha da variante e do `C` pouco importa. Os termos com mais peso são em boa parte vocabulário de tema, o que explica a queda na validação por tema.
+
+---
+
 ## Propostas (todas decididas a 5 nov. 2026)
 
 Vêm das fichas das aulas (ver `aulas.md`).
