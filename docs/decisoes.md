@@ -139,6 +139,26 @@ O MiniLM-L12 e o mpnet empatam na estratificada. O teste rápido aponta para o M
 
 ---
 
+## D10. Os mesmos classificadores nas duas representações (5 nov. 2026)
+
+**Decisão:** o Modelo A (TF-IDF) e o Modelo B (*embeddings*) usam **os mesmos dois classificadores**: regressão logística e LinearSVC. Em cada combinação, o `C` é escolhido pela validação estratificada. Se o `MultinomialNB` entrar (D8), fica só no Modelo A, porque não aceita os valores negativos dos *embeddings*.
+
+**Porquê:** com os mesmos classificadores, uma diferença de resultado deve-se à representação e não ao classificador. É o que pede a Ficha 5, Exercício 3.2: *"compare o resultado dos mesmos classificadores, agora com a nova representação"*.
+
+**O que muda:** alarga a D5. No `03_modelo_b`, além da regressão logística, entra o LinearSVC.
+
+**Tabela final do relatório** (representação × classificador):
+
+| Representação | Classificador |
+| --- | --- |
+| (referência: classe maioritária) | — |
+| TF-IDF | Regressão logística |
+| TF-IDF | LinearSVC |
+| *Embeddings* (o melhor da D5) | Regressão logística |
+| *Embeddings* (o melhor da D5) | LinearSVC |
+
+---
+
 ## Propostas (todas decididas a 5 nov. 2026)
 
 Vêm das fichas das aulas (ver `aulas.md`).
