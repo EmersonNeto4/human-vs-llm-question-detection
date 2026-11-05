@@ -210,6 +210,27 @@ Na primeira versão do `03_modelo_b`, com `tol=1e-4`, a grelha e o `avaliacao.av
 
 ---
 
+## D14. O teste nunca é usado para escolher; *overfitting* documentado no Modelo A (5 nov. 2026)
+
+**Decisão:**
+
+- Em todos os modelos, **as escolhas (representação, variante, *embeddings*, classificador, `C`) são feitas só com a validação estratificada**, pela maior média. O resultado no teste oficial é calculado no fim de cada notebook de modelo, com a configuração já fechada, e só é reportado, **nunca usado para escolher**. Exemplo: o mpnet é o melhor *embedding* no teste e não foi escolhido (D13).
+- Mantêm-se as configurações da D11 e da D13: Modelo A com regressão logística `C = 100` e LinearSVC `C = 10`; Modelo B com `C = 100` e `C = 10`.
+- No `02_modelo_a` acrescentam-se, **só com o treino**, uma tabela de *overfitting* (F1 no treino contra F1 na validação) e a matriz de confusão da validação (340 perguntas).
+
+**Porquê:**
+
+- O plano previa a avaliação no teste só no bloco 5. Os notebooks de modelos acabaram por calcular também o teste, e os resultados de teste dos dois modelos já foram vistos pelos dois elementos do grupo. Mudar isso agora não traz garantia nenhuma. O que importa, e se mantém, é que nenhuma escolha foi feita com o teste.
+- Uma reorganização para tirar o teste dos notebooks de modelos e escolher o `C` por uma regra de desempate (ramo `modelo-a-tfidf`, commit `ce11f22`) chegou a ser feita, mas **nunca foi integrada** e foi descartada. Os números D12 e D13 que essa versão usava não têm relação com as D12 e D13 acima.
+
+**Evidência (*overfitting*, `02_modelo_a`):** com 3 739 a 16 946 colunas TF-IDF para 340 perguntas, a partir de `C = 1` o F1 no treino é 1,00 e na validação cerca de 0,64. Aumentar o `C` não piora a validação: regressão logística 0,64 com `C = 10` e com `C = 100`; LinearSVC 0,64 com `C = 1` e 0,65 com `C = 10`. A escolha pela validação não é afetada.
+
+**Matriz de confusão na validação:** LinearSVC acerta 117/175 HUM e 104/165 LLM; regressão logística 111/175 HUM e 108/165 LLM.
+
+**Para o relatório:** dizer nos Métodos que todas as escolhas usaram só a validação e que o teste foi usado uma vez por modelo, no fim. Uma frase sobre o *overfitting* (100% no treino contra 64% na validação).
+
+---
+
 ## Propostas (todas decididas a 5 nov. 2026)
 
 Vêm das fichas das aulas (ver `aulas.md`).
