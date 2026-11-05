@@ -24,7 +24,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.model_selection import cross_validate
+from sklearn.model_selection import cross_val_predict, cross_validate
 
 from . import dados
 
@@ -52,16 +52,36 @@ def _metricas(y_real, y_prev):
     }
 
 
-def validar(modelo, treino, particoes):
-    """Média e desvio de cada métrica nas partições dadas."""
+def validar(modelo, treino, particoes, com_treino=False):
+    """Média e desvio de cada métrica nas partições dadas.
+
+    Com `com_treino=True` também devolve o F1 macro médio no próprio treino de
+    cada partição (`f1_macro_treino`), para medir o overfitting.
+    """
     r = cross_validate(clone(modelo), treino[dados.TEXTO], treino[dados.ETIQUETA],
-                       cv=particoes, scoring=METRICAS)
+                       cv=particoes, scoring=METRICAS, return_train_score=com_treino)
     linha = {}
     for m in METRICAS:
         valores = r[f"test_{m}"]
         linha[m] = valores.mean()
         linha[f"{m}_std"] = valores.std()
+    if com_treino:
+        linha["f1_macro_treino"] = r["train_f1_macro"].mean()
     return linha
+
+
+def matriz_validacao(modelo, treino):
+    """Matriz de confusão das 5 partições estratificadas juntas (só treino).
+
+    Cada pergunta do treino é prevista uma vez, por um modelo que não a viu.
+    """
+    prev = cross_val_predict(clone(modelo), treino[dados.TEXTO], treino[dados.ETIQUETA],
+                             cv=dados.particoes_estratificadas(treino))
+    return pd.DataFrame(
+        confusion_matrix(treino[dados.ETIQUETA], prev, labels=CLASSES),
+        index=[f"real {c}" for c in CLASSES],
+        columns=[f"prev. {c}" for c in CLASSES],
+    )
 
 
 def testar(modelo, treino, teste):

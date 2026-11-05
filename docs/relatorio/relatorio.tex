@@ -78,7 +78,9 @@ indica que as palavras funcionais são sinal de estilo. Os classificadores são 
 regressão logística e o LinearSVC. Para cada um, a variante e o parâmetro $C$
 ($10^{-2}$ a $10^{2}$) são escolhidos pelo F1 macro na validação estratificada.
 Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
-(regressão logística).
+(regressão logística). Com até cerca de 17\,000 colunas para 340 perguntas, a
+partir de $C=1$ o modelo acerta 100\% no treino e cerca de 64\% na validação, mas
+aumentar $C$ não piora a validação, pelo que a escolha não é afetada.
 
 \textbf{Modelo B --- \emph{sentence embeddings}.} Representação densa: cada
 pergunta é representada pelo seu \emph{embedding}, calculado por um modelo
@@ -97,7 +99,9 @@ hiperparâmetros;
 (ii)~validação por tema (\texttt{GroupKFold} com o tema como grupo) no treino.
 Como cada tema pertence a um só grupo, este cenário testa temas e estilos de
 grupos nunca vistos;
-(iii)~o conjunto de teste oficial, usado apenas para o resultado final.
+(iii)~o conjunto de teste oficial, usado apenas para o resultado final: cada
+modelo é avaliado no teste uma vez, com a configuração já escolhida, e nenhuma
+escolha usa o teste.
 Reportamos \emph{accuracy}, F1 macro e precisão/recall por classe (média $\pm$
 desvio nas partições). Todos os passos de representação são ajustados só aos
 dados de treino de cada partição. A semente é fixa (42).
