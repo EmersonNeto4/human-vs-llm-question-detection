@@ -177,6 +177,39 @@ O MiniLM-L12 e o mpnet empatam na estratificada. O teste rápido aponta para o M
 
 ---
 
+## D12. Modelo B: regressão logística e LinearSVC com `tol=1e-8` (5 nov. 2026)
+
+**Decisão:** no Modelo B, a regressão logística usa `tol=1e-8` e `max_iter=20000`, e o LinearSVC usa `tol=1e-8` e `max_iter=100000`. No Modelo A não é obrigatório: lá o efeito é desprezável.
+
+**Porquê:** com `C` alto, o treino fica separável a 100% (centenas de dimensões para 272 perguntas por partição). Com a tolerância por omissão (`tol=1e-4`), o otimizador para antes de chegar ao ótimo. Nos *embeddings*, os vetores mudam ligeiramente (cerca de 1e-6) conforme a ordem e o tamanho dos lotes do `encode`, e também entre Windows e macOS. Com `tol=1e-4`, essas diferenças mudam o resultado; com `tol=1e-8` chega-se ao ótimo, que é único, e deixam de mudar. O TF-IDF é determinístico (o mesmo texto dá sempre os mesmos números), por isso no Modelo A esta fonte de variação não existe.
+
+**Evidência** (F1 macro na validação estratificada):
+
+| Caso | `tol` por omissão | `tol=1e-8` |
+| --- | --- | --- |
+| Modelo B, MiniLM-L12 + RegLog `C=100`, sem perturbação e com 3 perturbações de 1e-6 | 0,5923 / 0,5923 / 0,5950 / 0,5923 | 0,6038 nas quatro |
+| Modelo B, MiniLM-L12 + LinearSVC `C=10` | 0,5923 (16 avisos de convergência) | 0,5983 (sem avisos) |
+| Modelo A, TF-IDF palavras + caracteres + RegLog `C=100` | 0,6441 ± 0,058 (por tema 0,6061) | 0,6440 ± 0,067 (por tema 0,6021) |
+
+Na primeira versão do `03_modelo_b`, com `tol=1e-4`, a grelha e o `avaliacao.avaliar` deram valores diferentes para o mesmo modelo na mesma execução (0,598 contra 0,595). Com `tol=1e-8` coincidem, e duas execuções seguidas dão CSV idênticos.
+
+---
+
+## D13. Modelo B: *embeddings* e `C` escolhidos pela validação (5 nov. 2026)
+
+**Decisão:** tal como a variante do TF-IDF no Modelo A (D11), **o modelo de *embeddings* é tratado como hiperparâmetro**. Testam-se os quatro da D5 × `C` ∈ {0,01; 0,1; 1; 10; 100}, com os dois classificadores da D10. Escolhe-se, para cada classificador, a combinação com maior F1 macro médio **na validação estratificada**.
+
+**Resultado** (`notebooks/03_modelo_b.ipynb`): os dois classificadores escolhem o mesmo modelo, o `paraphrase-multilingual-MiniLM-L12-v2`.
+
+| Classificador | *Embeddings* escolhidos | `C` | Estratificada | Por tema | Teste |
+| --- | --- | --- | --- | --- | --- |
+| Regressão logística | MiniLM-L12 (multilingue) | 100 | 0,60 ± 0,05 | 0,56 ± 0,07 | 0,58 |
+| LinearSVC | MiniLM-L12 (multilingue) | 10 | 0,60 ± 0,07 | 0,56 ± 0,08 | 0,59 |
+
+**Observação:** os quatro modelos ficam entre 0,55 e 0,60 na estratificada, quase todos dentro do desvio. O MiniLM-L12 é o que menos cai na validação por tema. O mpnet é o melhor no teste (0,61 e 0,63), mas o teste não serve para escolher. O Serafim (português) é o último. Os *embeddings* ficam abaixo do TF-IDF nos três cenários, sobretudo no teste (0,58–0,59 contra 0,71).
+
+---
+
 ## Propostas (todas decididas a 5 nov. 2026)
 
 Vêm das fichas das aulas (ver `aulas.md`).
