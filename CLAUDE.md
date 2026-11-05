@@ -39,6 +39,7 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - **Nunca fazer commit nem push diretamente para a `main` ou a `dev`.**
 - Cada bloco ou funcionalidade tem o seu ramo, criado a partir da `dev` atualizada (p. ex. `bloco-1-dados`, `modelo-a-tfidf`). O *pull request* vai para a `dev` (`gh pr create --base dev`).
 - A `dev` só passa para a `main` antes de uma entrega, por *pull request*.
+- Cada bloco tem um issue (milestone "Meta 2"): #2 bloco 1, #3 Modelo A, #4 Modelo B, #5 extras, #6 avaliação, #7 análise, #8 relatório, #9 entrega, #10 decisões em aberto. A descrição de cada PR começa por `Closes #N`. Ir marcando as tarefas do issue à medida que ficam feitas.
 - O grupo trabalha em Windows (Emerson) e macOS (Gonçalo). Os caminhos no código são relativos e usam `pathlib` ou `/`, nunca `\`.
 
 ## Estrutura
