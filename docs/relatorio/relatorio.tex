@@ -61,10 +61,9 @@ ilustra o limite da tarefa. Removemos as duas ocorrências, ficando 340 pergunta
 de treino.
 
 \textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
-enunciado. Testámos juntar a resposta: o F1 macro não melhora (0,64 contra 0,65
-na validação cruzada) e a resposta sozinha fica ao nível do acaso (0,50). Isto é
-coerente com o facto de as respostas terem sido verificadas e, em muitos casos,
-corrigidas pelos alunos. \todo{confirmar valores no notebook final}
+enunciado. As respostas não entram: foram verificadas e, em muitos casos,
+corrigidas pelos alunos, pelo que não refletem necessariamente quem escreveu a
+pergunta.
 
 As diferenças superficiais entre as classes são pequenas: em média, 11,9 palavras
 por pergunta nas \texttt{HUM} e 11,2 nas \texttt{LLM}. As perguntas humanas têm
@@ -75,9 +74,10 @@ mais dígitos (25 contra 9) e mais vírgulas (25 contra 14).
 % ~1/2 página
 
 \textbf{Modelo A --- TF-IDF.} Representação esparsa com três variantes: n-gramas
-de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords}:
-num teste preliminar, removê-las fez cair o F1 por tema de 0,60 para 0,50, o que
-indica que as palavras funcionais são sinal de estilo. Os classificadores são a
+de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords},
+porque as palavras funcionais também podem ser sinal de estilo; a Análise
+confirma-o (``os'', ``com'' e ``em'' estão entre os termos com mais peso). Os
+classificadores são a
 regressão logística e o LinearSVC. Para cada um, a variante e o parâmetro $C$
 ($10^{-2}$ a $10^{2}$) são escolhidos pelo F1 macro na validação estratificada.
 Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
