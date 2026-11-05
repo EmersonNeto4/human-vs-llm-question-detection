@@ -50,9 +50,12 @@ se mantém em temas que o modelo nunca viu.
 Usamos o conjunto compilado pelos docentes, já dividido em treino (342 perguntas:
 176 \texttt{HUM}, 166 \texttt{LLM}) e teste (86 perguntas: 44 \texttt{HUM},
 42 \texttt{LLM}). Há 22 temas, cada um criado por um grupo diferente, e todos
-aparecem nos dois conjuntos. As classes estão equilibradas: a classe maioritária
-dá uma \emph{accuracy} de cerca de 51\%. Removemos uma pergunta duplicada no
-treino.
+aparecem nos dois conjuntos; não há perguntas em comum entre treino e teste. As
+classes estão equilibradas: a classe maioritária dá uma \emph{accuracy} de 51\%.
+A única pergunta repetida no treino (``Em que ano foi fundada a Universidade de
+Coimbra?'') surge como \texttt{HUM} num grupo e como \texttt{LLM} noutro, o que
+ilustra o limite da tarefa. Removemos as duas ocorrências, ficando 340 perguntas
+de treino.
 
 \textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
 enunciado. Testámos juntar a resposta: o F1 macro não melhora (0,64 contra 0,65
@@ -106,7 +109,7 @@ dados de treino de cada partição. A semente é fixa (42).
 \toprule
 Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
 \midrule
-Classe maioritária & \todo{0,34} & \todo{0,34} & \todo{0,34} \\
+Classe maioritária & 0,34 $\pm$ 0,00 & 0,34 $\pm$ 0,01 & 0,34 \\
 TF-IDF + Reg.\ logística & \todo{0,65 $\pm$ 0,04} & \todo{0,59 $\pm$ 0,03} & \todo{0,72} \\
 TF-IDF + LinearSVC & \todo{} & \todo{} & \todo{} \\
 \emph{Embeddings} (inglês) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\

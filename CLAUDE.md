@@ -20,7 +20,8 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - **Nunca usar o conjunto de teste para escolher hiperparâmetros ou modelos.**
 - Os vetorizadores e escaladores são ajustados só nos dados de treino de cada partição: usar `Pipeline` do scikit-learn.
 - **Semente fixa:** `random_state=42` em tudo.
-- Remover a pergunta duplicada do treino antes de criar as partições.
+- **Carregar dados e partições sempre por `src.dados`** (`carregar_treino`, `carregar_teste`, `particoes_estratificadas`, `particoes_por_tema`) e **avaliar sempre com `src.avaliacao.avaliar`**. Guardar as métricas com `avaliacao.guardar(res, "<modelo>")` em `resultados/`. Não reimplementar partições nem métricas nos notebooks.
+- O `carregar_treino()` já remove as duas ocorrências da pergunta repetida com etiquetas contraditórias (D3).
 - **Métricas:** *accuracy*, F1 macro, precisão e recall por classe; média ± desvio nas partições; referência da classe maioritária.
 
 ## Convenções
@@ -28,6 +29,7 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - **Língua:** português europeu em todo o texto (notebooks, comentários, docs, relatório). Termos técnicos em inglês ficam em itálico no relatório (*embeddings*, *fine-tuning*).
 - **Código:** Python 3, scikit-learn, NLTK, spaCy (`pt_core_news_sm`), sentence-transformers. O estilo segue as fichas das aulas (ver `docs/aulas.md`), porque os docentes conhecem esse código.
 - Os notebooks têm de correr do início ao fim sem erros (requisito de entrega).
+- Os notebooks são guardados sem outputs (`nbstripout`, configurado em `.gitattributes`).
 - Não se fazem commits de modelos treinados, *embeddings* em cache ou ficheiros grandes.
 - As decisões novas são registadas em `docs/decisoes.md`, com data, motivo e evidência.
 - O relatório está em `docs/relatorio/relatorio.tex`. Os números nas tabelas vêm dos notebooks, nunca inventados. Os valores provisórios ficam marcados com `\todo{}`.
@@ -41,8 +43,10 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 
 ## Estrutura
 
-- `data/`: TSV de treino e teste (não alterar)
-- `notebooks/`: experiências
+- `data/`: TSV de treino e teste (não alterar) e `particoes.json` (gerado pelo `01_dados`)
+- `src/`: `dados.py` (carregamento e partições) e `avaliacao.py` (protocolo dos três cenários)
+- `notebooks/`: um notebook por bloco, numerados (`01_dados.ipynb`, `02_modelo_a.ipynb`, ...). Fazem `sys.path.insert` da raiz para importar `src`
+- `resultados/`: CSV com as métricas de cada modelo
 - `docs/plano.md`: plano e divisão de tarefas
 - `docs/decisoes.md`: registo de decisões
 - `docs/aulas.md`: material das aulas a reaproveitar

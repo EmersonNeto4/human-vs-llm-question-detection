@@ -14,8 +14,10 @@ Classificar cada **pergunta** do conjunto de dados compilado pelos docentes como
 ## Estrutura
 
 ```text
-data/                    conjunto de dados dos docentes (treino e teste)
-notebooks/               notebooks das experiências
+data/                    conjunto de dados dos docentes (treino e teste) e particoes.json
+src/                     código partilhado: dados.py (carregar, partições), avaliacao.py (protocolo)
+notebooks/               um notebook por bloco (01_dados, 02_modelo_a, ...)
+resultados/              métricas de cada modelo em CSV (juntam-se no bloco 5)
 docs/
   plano.md               plano de trabalho e divisão de tarefas
   decisoes.md            registo das decisões tomadas e porquê
@@ -29,10 +31,19 @@ requirements.txt         dependências Python
 
 | Ficheiro | Perguntas | HUM | LLM |
 | --- | --- | --- | --- |
-| `data/dataset_PLN_train.tsv` | 342 | 176 | 166 |
+| `data/dataset_PLN_train.tsv` | 342 (340 usadas) | 176 (175) | 166 (165) |
 | `data/dataset_PLN_test.tsv` | 86 | 44 | 42 |
 
-Colunas: `Autor` (grupo que criou a pergunta), `Tema`, `Pergunta`, `Método` (etiqueta HUM/LLM), `Resposta`. São 22 temas, um por grupo.
+Colunas: `Autor` (grupo que criou a pergunta), `Tema`, `Pergunta`, `Método` (etiqueta HUM/LLM), `Resposta`. São 22 temas, um por grupo. No treino sai uma pergunta repetida com etiquetas contraditórias (ver [docs/decisoes.md](docs/decisoes.md), D3).
+
+**Nos notebooks, carregar sempre os dados e as partições através de `src`**, para todos os modelos serem avaliados da mesma forma:
+
+```python
+from src import dados, avaliacao
+treino, teste = dados.carregar_treino(), dados.carregar_teste()
+resultados = avaliacao.avaliar("TF-IDF + RegLog", pipeline, treino, teste)
+avaliacao.guardar(resultados, "modelo_a")
+```
 
 ## Como correr
 
@@ -43,6 +54,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python -m spacy download pt_core_news_sm
+nbstripout --install
 jupyter notebook notebooks/
 ```
 
@@ -55,12 +67,15 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m spacy download pt_core_news_sm
+nbstripout --install
 jupyter notebook notebooks/
 ```
 
 No macOS usa-se `python3` para criar o ambiente, porque `python` pode não existir. Depois de ativar o ambiente, `python` e `pip` já apontam para o `.venv`. Se `python3` não existir, instalar com `brew install python` ou a partir de python.org. Para sair do ambiente: `deactivate` (igual nos dois sistemas).
 
-Também corre no Google Colab: basta carregar a pasta `data/` e instalar o `requirements.txt`.
+O `nbstripout --install` faz-se **uma vez por clone**, com o ambiente ativado. Configura o git para guardar os notebooks **sem outputs**, o que dá *diffs* pequenos e menos conflitos. O ficheiro `.gitattributes` já está no repositório, mas o filtro é local e cada um tem de o ativar. Para confirmar: `nbstripout --status`.
+
+Também corre no Google Colab: basta carregar as pastas `data/` e `src/` e instalar o `requirements.txt`.
 
 ## Relatório
 
@@ -115,5 +130,5 @@ Depois do merge, apagar o ramo e voltar à `dev` atualizada (`git switch dev && 
 ### Outras regras
 
 - As decisões novas vão para [docs/decisoes.md](docs/decisoes.md), com a data e o motivo.
-- **Notebooks:** antes de fazer commit, limpar os outputs pesados ou correr o notebook de raiz, para os *diffs* não ficarem enormes. Evitar que os dois editem o mesmo notebook ao mesmo tempo, porque os conflitos em `.ipynb` são difíceis de resolver.
+- **Notebooks:** o `nbstripout` retira os outputs no commit (o ficheiro local fica com eles). Antes da entrega, correr os notebooks de raiz para o professor ver os resultados. Evitar que os dois editem o mesmo notebook ao mesmo tempo, porque os conflitos em `.ipynb` são difíceis de resolver.
 - Não se fazem commits de modelos treinados nem de *embeddings* guardados em disco (ver `.gitignore`). O enunciado pede para entregar só código e relatório.
