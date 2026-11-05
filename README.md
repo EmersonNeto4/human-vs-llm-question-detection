@@ -101,6 +101,7 @@ main      versões entregues (Meta 2, Meta 3); só recebe merges da dev
      └─ relatorio ...
 ```
 
+- **Cada bloco tem um issue no GitHub** (milestone "Meta 2"), com a lista de tarefas e o responsável. Antes de começar, ver qual é o issue.
 - **Ninguém faz push direto para a `main` nem para a `dev`.**
 - Cada bloco ou funcionalidade tem o seu ramo, criado a partir da `dev`, e volta para a `dev` por *pull request*. O outro elemento revê antes do merge.
 - A `dev` passa para a `main` por *pull request* só antes de cada entrega.
@@ -121,9 +122,11 @@ git add <ficheiros>
 git commit -m "Carrega dados e cria partições"
 git push -u origin bloco-1-dados
 
-# abrir o pull request para a dev
+# abrir o pull request para a dev (escrever "Closes #N" na descrição)
 gh pr create --base dev
 ```
+
+Com `Closes #N` na descrição do PR (N = número do issue), o issue fecha sozinho quando o PR entra na `dev`. Ver os issues: `gh issue list` ou o separador *Issues* no GitHub.
 
 Depois do merge, apagar o ramo e voltar à `dev` atualizada (`git switch dev && git pull`).
 
