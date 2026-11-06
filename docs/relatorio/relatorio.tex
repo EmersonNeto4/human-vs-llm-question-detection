@@ -60,7 +60,7 @@ Coimbra?'') surge como \texttt{HUM} num grupo e como \texttt{LLM} noutro, o que
 ilustra o limite da tarefa. Removemos as duas ocorrências, ficando 340 perguntas
 de treino.
 
-\textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
+\textbf{Só a pergunta:} o modelo recebe apenas o texto da pergunta, como define o
 enunciado. As respostas também não trazem informação sobre o autor: com um
 modelo TF-IDF simples, sozinhas ficam ao nível do acaso (F1 macro de 0,52 na
 validação estratificada e 0,49 por tema) e, juntas à pergunta, dão praticamente
@@ -74,7 +74,7 @@ mais dígitos (25 contra 9) e mais vírgulas (25 contra 14).
 \section{Métodos}
 % ~1/2 página
 
-\textbf{Modelo A --- TF-IDF.} Representação esparsa com três variantes: n-gramas
+\textbf{Modelo A --- TF-IDF:} representação esparsa com três variantes: n-gramas
 de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords},
 porque as palavras funcionais também podem ser sinal de estilo; a Análise
 confirma-o (``os'', ``com'' e ``em'' estão entre os termos com mais peso). Os
@@ -86,7 +86,7 @@ Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
 partir de $C=1$ o modelo acerta 100\% no treino e cerca de 64\% na validação, mas
 aumentar $C$ não piora a validação, pelo que a escolha não é afetada.
 
-\textbf{Modelo B --- \emph{sentence embeddings}.} Representação densa: cada
+\textbf{Modelo B --- \emph{sentence embeddings}:} representação densa: cada
 pergunta é representada pelo seu \emph{embedding}, calculado por um modelo
 pré-treinado. Usamos os mesmos dois classificadores do Modelo A, para que uma
 diferença de resultado se deva só à representação. Comparamos quatro modelos de
@@ -169,7 +169,7 @@ Real \texttt{LLM} (42) & 14 & 28 \\
 \section{Análise}
 % ~3/4 de página
 
-\textbf{Termos mais discriminativos.} Na regressão logística do Modelo A,
+\textbf{Termos mais discriminativos:} na regressão logística do Modelo A,
 14 dos 30 n-gramas de palavras com mais peso aparecem num só tema, muitas vezes
 em uma ou duas perguntas (``oeste'', ``felino'', ``primeiro filme''). É
 vocabulário de tema que o modelo decora. Só 8 aparecem em cinco ou mais temas e
@@ -180,7 +180,7 @@ começam mais vezes por ``Em que'' (14,5\% contra 9,1\%) e por ``Qual'' (50,3\%
 contra 38,3\%); as humanas têm mais dígitos (14,3\% contra 5,5\%) e vírgulas
 (14,3\% contra 8,5\%). São, no entanto, sinais fracos.
 
-\textbf{Generalização a temas novos.} Os quatro modelos da
+\textbf{Generalização a temas novos:} os quatro modelos da
 Tabela~\ref{tab:resultados} perdem 4 a 7 pontos de F1 da validação estratificada
 para a validação por tema; entre os \emph{embeddings} comparados, o modelo
 treinado para inglês é o que mais cai (8 a 9 pontos). O vocabulário de tema
@@ -192,7 +192,7 @@ são curtas e em molde (``Em que país nasceu Frida Kahlo?'', 7,2 palavras em
 média) e o modelo diz \texttt{LLM} a 14 de 15; nos Vinhos, são longas e
 descritivas (13,8 palavras) e o modelo diz \texttt{HUM} a todas.
 
-\textbf{Erros.} No teste, 12 das 86 perguntas são erradas pelos quatro modelos.
+\textbf{Erros:} no teste, 12 das 86 perguntas são erradas pelos quatro modelos.
 Há três causas principais. A primeira é o vocabulário de tema que engana:
 ``edição'' só aparece em perguntas sobre os Jogos Olímpicos, quase sempre
 \texttt{LLM}, e leva ao erro na pergunta humana ``Em que edição é que as
@@ -217,13 +217,19 @@ para tema. As principais limitações são o tamanho dos dados (340 perguntas de
 treino), a fraqueza do sinal e um teste pequeno, em que cada erro vale cerca de
 1,2 pontos percentuais.
 
-\textbf{Ligação à Meta 3.} Na próxima meta vamos aplicar \emph{in-context
+\textbf{Ligação à Meta 3:} na próxima meta vamos aplicar \emph{in-context
 learning} ao AMALIA e a outro LLM aberto, avaliando-os no mesmo conjunto de teste
 oficial, para os comparar diretamente com estes modelos supervisionados.
 
-\textbf{Declaração de uso de IA.} Usámos o assistente Claude Code (Anthropic)
+\textbf{Declaração de uso de IA:} usámos o assistente Claude Code (Anthropic)
 como apoio à escrita do código, à organização do repositório e à revisão do
-texto. As decisões metodológicas, a interpretação dos resultados e o texto final
-são do grupo, e todos os resultados foram verificados correndo os notebooks.
+texto. Exemplos de \emph{prompts} utilizados (resumidos): ``implementa o
+Modelo A com as três variantes de TF-IDF (palavras, caracteres e ambos) e os dois
+classificadores''; ``com $C=100$ há risco de \emph{overfitting}: confirma-o'';
+``o conjunto de teste só entra na avaliação final, nunca na escolha do modelo'';
+``escreve no relatório que o melhor modelo foi o TF-IDF de caracteres com
+LinearSVC''. As propostas do assistente foram revistas e corrigidas quando
+necessário. As decisões metodológicas, a interpretação dos resultados e o texto final são do
+grupo, e todos os resultados foram verificados correndo os notebooks.
 
 \end{document}
