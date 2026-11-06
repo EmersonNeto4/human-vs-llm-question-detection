@@ -123,8 +123,8 @@ dados de treino de cada partição. A semente é fixa (42).
 Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
 \midrule
 Classe maioritária & 0,34 $\pm$ 0,00 & 0,34 $\pm$ 0,01 & 0,34 \\
-TF-IDF + Reg.\ logística & 0,64 $\pm$ 0,06 & 0,61 $\pm$ 0,01 & 0,71 \\
-TF-IDF + LinearSVC & 0,65 $\pm$ 0,07 & 0,58 $\pm$ 0,03 & 0,71 \\
+TF-IDF (palavras + caracteres) + Reg.\ logística & 0,64 $\pm$ 0,06 & 0,61 $\pm$ 0,01 & 0,71 \\
+\textbf{TF-IDF (caracteres) + LinearSVC} & \textbf{0,65} $\pm$ 0,07 & 0,58 $\pm$ 0,03 & 0,71 \\
 \emph{Embeddings} + Reg.\ logística & 0,60 $\pm$ 0,05 & 0,56 $\pm$ 0,07 & 0,58 \\
 \emph{Embeddings} + LinearSVC & 0,60 $\pm$ 0,07 & 0,56 $\pm$ 0,08 & 0,59 \\
 \bottomrule
@@ -136,9 +136,10 @@ Todos os modelos ficam bem acima da classe maioritária
 cenários e com os dois classificadores, e a diferença é maior no teste (0,71
 contra 0,58--0,59). Dentro de cada representação, os dois classificadores
 empatam, com diferenças muito menores do que o desvio entre partições: a
-representação pesa mais do que o classificador. Pela validação estratificada, o
-melhor modelo é o TF-IDF + LinearSVC (0,648 contra 0,644 da regressão
-logística). Todos perdem desempenho quando o tema é novo. No teste, o TF-IDF fica
+representação pesa mais do que o classificador. O modelo com melhor desempenho
+na validação estratificada é o TF-IDF com n-gramas de caracteres e LinearSVC
+($C=10$), com 0,648 contra 0,644 da regressão logística com palavras e
+caracteres. Todos perdem desempenho quando o tema é novo. No teste, o TF-IDF fica
 acima do que a validação previa: o modelo final é treinado com as 340 perguntas,
 em vez de 272, e os temas do teste já foram vistos no treino. A matriz de
 confusão (Tabela~\ref{tab:confusao}) mostra um modelo equilibrado, com um pouco
@@ -148,7 +149,7 @@ mais de perguntas do LLM tomadas por humanas (14) do que o contrário (11).
 \centering
 \small
 \caption{Matriz de confusão no teste oficial do melhor modelo pela validação
-estratificada (TF-IDF + LinearSVC): 61 de 86 perguntas certas.}
+estratificada (TF-IDF de caracteres + LinearSVC): 61 de 86 perguntas certas.}
 \label{tab:confusao}
 \begin{tabular}{lcc}
 \toprule
@@ -203,7 +204,7 @@ duas representações captam sinais diferentes.
 % ~1/2 página
 
 O estilo de uma pergunta curta revela o seu autor apenas em parte: o melhor
-modelo chega a 0,65 de F1 macro na validação e a 0,71 no teste, contra 0,34 da
+modelo, TF-IDF de caracteres com LinearSVC, chega a 0,65 de F1 macro na validação e a 0,71 no teste, contra 0,34 da
 classe maioritária. A forma da pergunta conta mais do que o seu significado, já
 que o TF-IDF supera os \emph{embeddings} em todos os cenários. Uma parte
 importante do sinal, porém, não é um estilo geral do LLM: é vocabulário de tema e
