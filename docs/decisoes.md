@@ -11,7 +11,17 @@ Cada decisão tem data, o que se decidiu, porquê e a evidência. Para mudar uma
 **Porquê:**
 
 - O enunciado define a tarefa como *"classificar as perguntas de acordo com o seu autor"*. A etiqueta `Método` diz quem escreveu a pergunta.
-- As respostas não ajudam. Na Meta 1, os alunos tinham de verificar as respostas, e muitas das geradas pelo AMALIA terão sido corrigidas. A autoria das respostas é mista.
+- As respostas não ajudam (ver a evidência abaixo). Uma explicação possível, que **não verificámos**, é que na Meta 1 os alunos tinham de verificar a validade das respostas e podem ter corrigido algumas das geradas pelo AMALIA. Não é uma razão da decisão e não entra no relatório.
+
+**Correção (6 nov. 2026):** a primeira versão desta entrada e do relatório apresentava a correção das respostas pelos alunos como facto. O enunciado só diz que a validade das respostas *"deve ser verificada pelos alunos"*. A razão da decisão é o enunciado e o resultado do teste. O teste está agora na secção 7 do `01_dados` (só validação, sem o teste oficial), com os números finais:
+
+| Entrada | Validação estratificada (5) | Validação por tema |
+| --- | --- | --- |
+| Só pergunta | 0,64 ± 0,06 | 0,59 ± 0,03 |
+| Pergunta + resposta | 0,64 ± 0,01 | 0,60 ± 0,05 |
+| Só resposta | 0,52 ± 0,03 | 0,49 ± 0,07 |
+
+Juntar as respostas não muda a validação (as diferenças são muito menores do que o desvio) e as respostas sozinhas ficam ao nível do acaso. A tabela seguinte é a do teste rápido original, que ainda incluía as duas perguntas repetidas e o teste oficial; fica como registo.
 
 **Evidência:** teste rápido com TF-IDF (palavras 1–2 + caracteres 2–5) e regressão logística (`C=10`), sem afinação. F1 macro:
 
