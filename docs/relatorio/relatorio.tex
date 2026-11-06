@@ -61,9 +61,10 @@ ilustra o limite da tarefa. Removemos as duas ocorrências, ficando 340 pergunta
 de treino.
 
 \textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
-enunciado. As respostas não entram: foram verificadas e, em muitos casos,
-corrigidas pelos alunos, pelo que não refletem necessariamente quem escreveu a
-pergunta.
+enunciado. As respostas também não trazem informação sobre o autor: com um
+modelo TF-IDF simples, sozinhas ficam ao nível do acaso (F1 macro de 0,52 na
+validação estratificada e 0,49 por tema) e, juntas à pergunta, dão praticamente
+o mesmo resultado que a pergunta sozinha (0,64 e 0,60, contra 0,64 e 0,59).
 
 As diferenças superficiais entre as classes são pequenas: em média, 11,9 palavras
 por pergunta nas \texttt{HUM} e 11,2 nas \texttt{LLM}. As perguntas humanas têm
