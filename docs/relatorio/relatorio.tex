@@ -97,7 +97,7 @@ O modelo de \emph{embeddings} e $C$ são escolhidos como no Modelo A. Os dois
 classificadores ficaram com o MiniLM-L12 multilingue ($C=100$ na regressão
 logística, $C=10$ no LinearSVC).
 
-\textbf{Avaliação.} Usamos três cenários:
+\textbf{Avaliação:} usamos três cenários:
 (i)~validação cruzada estratificada com 5 partições no treino, usada para escolher
 hiperparâmetros;
 (ii)~validação por tema (\texttt{GroupKFold} com o tema como grupo) no treino.
@@ -224,12 +224,12 @@ oficial, para os comparar diretamente com estes modelos supervisionados.
 \textbf{Declaração de uso de IA:} usámos o assistente Claude Code (Anthropic)
 como apoio à escrita do código, à organização do repositório e à revisão do
 texto. Exemplos de \emph{prompts} utilizados (resumidos): ``implementa o
-Modelo A com as três variantes de TF-IDF (palavras, caracteres e ambos) e os dois
-classificadores''; ``com $C=100$ há risco de \emph{overfitting}: confirma-o'';
-``o conjunto de teste só entra na avaliação final, nunca na escolha do modelo'';
-``escreve no relatório que o melhor modelo foi o TF-IDF de caracteres com
-LinearSVC''. As propostas do assistente foram revistas e corrigidas quando
-necessário. As decisões metodológicas, a interpretação dos resultados e o texto final são do
+Modelo A com três variantes de TF-IDF (palavras, caracteres e ambas) e dois
+classificadores''; ``verifica se os dois modelos usam os mesmos
+classificadores''; ``com $C=100$ pode haver \emph{overfitting}: verifica-o'';
+``o conjunto de teste entra só na avaliação final, nunca na escolha do
+modelo''; ``confirma que os números do relatório coincidem com os notebooks''.
+As propostas do assistente foram revistas e corrigidas quando necessário. As decisões metodológicas, a interpretação dos resultados e o texto final são do
 grupo, e todos os resultados foram verificados correndo os notebooks.
 
 \end{document}
