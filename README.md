@@ -54,6 +54,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 nbstripout --install
+git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info metadata.vscode"
 jupyter notebook notebooks/
 ```
 
@@ -66,12 +67,17 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 nbstripout --install
+git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info metadata.vscode"
 jupyter notebook notebooks/
 ```
 
 No macOS usa-se `python3` para criar o ambiente, porque `python` pode não existir. Depois de ativar o ambiente, `python` e `pip` já apontam para o `.venv`. Se `python3` não existir, instalar com `brew install python` ou a partir de python.org. Para sair do ambiente: `deactivate` (igual nos dois sistemas).
 
 O `nbstripout --install` faz-se **uma vez por clone**, com o ambiente ativado. Configura o git para guardar os notebooks **sem outputs**, o que dá *diffs* pequenos e menos conflitos. O ficheiro `.gitattributes` já está no repositório, mas o filtro é local e cada um tem de o ativar. Para confirmar: `nbstripout --status`.
+
+A linha `git config filter.nbstripout.extrakeys ...` também se corre **uma vez por clone**. Faz o filtro retirar os metadados do *kernel* (`kernelspec`, `language_info`, `vscode`), que o VS Code reescreve sempre que se abre um notebook e que dependem do computador. Assim os notebooks no repositório não trazem metadados do Windows de um nem do Mac do outro.
+
+**Se o `git pull` falhar com "Your local changes … would be overwritten" num notebook:** correr `git add notebooks/` e repetir o `git pull`. Se a alteração for só de metadados, desaparece sem criar nada para commit. Se continuar a falhar, a alteração é real: fazer commit ou `git stash`.
 
 Também corre no Google Colab: basta carregar as pastas `data/` e `src/` e instalar o `requirements.txt`.
 
