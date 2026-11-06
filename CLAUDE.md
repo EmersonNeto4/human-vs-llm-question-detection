@@ -30,7 +30,7 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - **Nada de referências internas nos entregáveis.** Nos notebooks, no `src/` e no relatório não se citam fichas das aulas ("Ficha 3", "Exercício 3.2"), decisões ("D4", "D12") nem ficheiros de `docs/` (`decisoes.md`, `plano.md`, `aulas.md`). Esses documentos não são entregues, e as referências tornam o texto artificial. Escreve-se a razão por extenso quando for precisa ("as *stopwords* ficam porque as palavras funcionais são sinal de estilo"). As referências só se usam nos documentos internos (`docs/`, `CLAUDE.md`, README, descrições de PR e issues).
 - **Código:** Python 3, scikit-learn, sentence-transformers (versões fixadas no `requirements.txt`). O NLTK e o spaCy saíram das dependências porque nenhum notebook os usa. O estilo segue as fichas das aulas (ver `docs/aulas.md`), porque os docentes conhecem esse código.
 - Os notebooks têm de correr do início ao fim sem erros (requisito de entrega).
-- Os notebooks são guardados sem outputs (`nbstripout`, configurado em `.gitattributes`).
+- Os notebooks são guardados sem outputs e sem metadados do *kernel* (`nbstripout`, configurado em `.gitattributes`; cada clone corre `nbstripout --install` e `git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info metadata.vscode"`). Se o `git pull` bloquear por metadados de notebooks, `git add notebooks/` resolve.
 - Não se fazem commits de modelos treinados, *embeddings* em cache ou ficheiros grandes.
 - As decisões novas são registadas em `docs/decisoes.md`, com data, motivo e evidência.
 - O relatório está em `docs/relatorio/relatorio.tex`. Os números nas tabelas vêm dos notebooks, nunca inventados. Os valores provisórios ficam marcados com `\todo{}`.
