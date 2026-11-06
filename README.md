@@ -16,8 +16,8 @@ Classificar cada **pergunta** do conjunto de dados compilado pelos docentes como
 ```text
 data/                    conjunto de dados dos docentes (treino e teste) e particoes.json
 src/                     código partilhado: dados.py (carregar, partições), avaliacao.py (protocolo)
-notebooks/               um notebook por bloco (01_dados, 02_modelo_a, ...)
-resultados/              métricas de cada modelo em CSV (juntam-se no bloco 5)
+notebooks/               01_dados, 02_modelo_a, 03_modelo_b, 04_avaliacao, 05_analise
+resultados/              métricas e previsões de cada modelo em CSV (juntam-se no 04_avaliacao)
 docs/
   plano.md               plano de trabalho e divisão de tarefas
   decisoes.md            registo das decisões tomadas e porquê
@@ -53,7 +53,6 @@ avaliacao.guardar(resultados, "modelo_a")
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m spacy download pt_core_news_sm
 nbstripout --install
 jupyter notebook notebooks/
 ```
@@ -66,7 +65,6 @@ Se o PowerShell bloquear o `Activate.ps1`, correr primeiro `Set-ExecutionPolicy 
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m spacy download pt_core_news_sm
 nbstripout --install
 jupyter notebook notebooks/
 ```
@@ -76,6 +74,8 @@ No macOS usa-se `python3` para criar o ambiente, porque `python` pode não exist
 O `nbstripout --install` faz-se **uma vez por clone**, com o ambiente ativado. Configura o git para guardar os notebooks **sem outputs**, o que dá *diffs* pequenos e menos conflitos. O ficheiro `.gitattributes` já está no repositório, mas o filtro é local e cada um tem de o ativar. Para confirmar: `nbstripout --status`.
 
 Também corre no Google Colab: basta carregar as pastas `data/` e `src/` e instalar o `requirements.txt`.
+
+Os notebooks correm por ordem (`01` a `05`): o `04_avaliacao` e o `05_analise` leem os CSV que o `01`, o `02` e o `03` gravam em `resultados/`. A primeira execução do `03_modelo_b` descarrega os quatro modelos de *embeddings* (cerca de 1,6 GB).
 
 ## Relatório
 
