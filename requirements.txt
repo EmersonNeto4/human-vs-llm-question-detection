@@ -1,9 +1,11 @@
-numpy
-pandas
-python-dateutil
-scikit-learn
-matplotlib
-nltk
-spacy
-sentence-transformers
-jupyter
+# Versões usadas para gerar os resultados (Python 3.14)
+numpy==2.5.4
+pandas==3.1.1
+python-dateutil==4.0.0
+scikit-learn==1.9.1
+matplotlib==3.11.2
+sentence-transformers==6.2.0
+transformers==5.22.1
+torch==2.15.0
+jupyter==1.1.1
+nbstripout==0.9.1

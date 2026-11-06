@@ -1,0 +1,8 @@
+,F1 macro,F1 macro,F1 macro,accuracy,accuracy,accuracy
+cenario,estratificada,por_tema,teste,estratificada,por_tema,teste
+modelo,,,,,,
+Classe maioritária,"0,34 ± 0,00","0,34 ± 0,01","0,34","0,51 ± 0,00","0,51 ± 0,02","0,51"
+TF-IDF + LinearSVC,"0,65 ± 0,07","0,58 ± 0,03","0,71","0,65 ± 0,07","0,59 ± 0,03","0,71"
+TF-IDF + Regressão logística,"0,64 ± 0,06","0,61 ± 0,01","0,71","0,64 ± 0,06","0,61 ± 0,01","0,71"
+Embeddings + Regressão logística,"0,60 ± 0,05","0,56 ± 0,07","0,58","0,61 ± 0,05","0,56 ± 0,07","0,58"
+Embeddings + LinearSVC,"0,60 ± 0,07","0,56 ± 0,08","0,59","0,60 ± 0,07","0,56 ± 0,07","0,59"

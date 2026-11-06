@@ -25,7 +25,7 @@
 
 \title{\vspace{-1.5cm}Classificação de perguntas por autor: humano ou LLM\\
 \large Processamento de Linguagem Natural 2026/27 --- Meta 2}
-\author{Emerson Neto (\todo{n.º}) \and Gonçalo Bento (\todo{n.º})}
+\author{Emerson Neto (2023108722) \and Gonçalo Bento (2024208164)}
 \date{\vspace{-0.5em}6 de novembro de 2026}
 
 \begin{document}
@@ -41,7 +41,10 @@ Na Meta 1, cada grupo criou perguntas de cultura geral sobre um tema: pelo menos
 treinamos modelos de aprendizagem supervisionada para distinguir as perguntas
 humanas (\texttt{HUM}) das geradas pelo LLM (\texttt{LLM}). A questão de fundo é
 se o estilo de uma pergunta curta chega para revelar o seu autor e se esse sinal
-se mantém em temas que o modelo nunca viu.
+se mantém em temas que o modelo nunca viu. Comparamos duas representações do
+texto, TF-IDF e \emph{sentence embeddings}, com os mesmos dois classificadores, e
+avaliamos cada modelo em três cenários: validação cruzada, validação em temas
+nunca vistos e conjunto de teste oficial.
 
 % ---------------------------------------------------------------------------
 \section{Dados}
@@ -50,15 +53,18 @@ se mantém em temas que o modelo nunca viu.
 Usamos o conjunto compilado pelos docentes, já dividido em treino (342 perguntas:
 176 \texttt{HUM}, 166 \texttt{LLM}) e teste (86 perguntas: 44 \texttt{HUM},
 42 \texttt{LLM}). Há 22 temas, cada um criado por um grupo diferente, e todos
-aparecem nos dois conjuntos. As classes estão equilibradas: a classe maioritária
-dá uma \emph{accuracy} de cerca de 51\%. Removemos uma pergunta duplicada no
-treino.
+aparecem nos dois conjuntos; não há perguntas em comum entre treino e teste. As
+classes estão equilibradas: a classe maioritária dá uma \emph{accuracy} de 51\%.
+A única pergunta repetida no treino (``Em que ano foi fundada a Universidade de
+Coimbra?'') surge como \texttt{HUM} num grupo e como \texttt{LLM} noutro, o que
+ilustra o limite da tarefa. Removemos as duas ocorrências, ficando 340 perguntas
+de treino.
 
-\textbf{Só a pergunta.} O modelo recebe apenas o texto da pergunta, como define o
-enunciado. Testámos juntar a resposta: o F1 macro não melhora (0,64 contra 0,65
-na validação cruzada) e a resposta sozinha fica ao nível do acaso (0,50). Isto é
-coerente com o facto de as respostas terem sido verificadas e, em muitos casos,
-corrigidas pelos alunos. \todo{confirmar valores no notebook final}
+\textbf{Só a pergunta:} o modelo recebe apenas o texto da pergunta, como define o
+enunciado. As respostas também não trazem informação sobre o autor: com um
+modelo TF-IDF simples, sozinhas ficam ao nível do acaso (F1 macro de 0,52 na
+validação estratificada e 0,49 por tema) e, juntas à pergunta, dão praticamente
+o mesmo resultado que a pergunta sozinha (0,64 e 0,60, contra 0,64 e 0,59).
 
 As diferenças superficiais entre as classes são pequenas: em média, 11,9 palavras
 por pergunta nas \texttt{HUM} e 11,2 nas \texttt{LLM}. As perguntas humanas têm
@@ -68,27 +74,38 @@ mais dígitos (25 contra 9) e mais vírgulas (25 contra 14).
 \section{Métodos}
 % ~1/2 página
 
-\textbf{Modelo A --- TF-IDF.} Representação esparsa com n-gramas de palavras
-(1--2) e de caracteres (2--5), seguida de regressão logística e LinearSVC.
-\todo{acrescentar MultinomialNB se for usado}. O parâmetro $C$ é escolhido por
-validação cruzada no treino.
+\textbf{Modelo A --- TF-IDF:} representação esparsa com três variantes: n-gramas
+de palavras (1--2), de caracteres (2--5) ou ambos. Não removemos \emph{stopwords},
+porque as palavras funcionais também podem ser sinal de estilo; a Análise
+confirma-o (``os'', ``com'' e ``em'' estão entre os termos com mais peso). Os
+classificadores são a
+regressão logística e o LinearSVC. Para cada um, a variante e o parâmetro $C$
+($10^{-2}$ a $10^{2}$) são escolhidos pelo F1 macro na validação estratificada.
+Ficaram: caracteres com $C=10$ (LinearSVC) e palavras + caracteres com $C=100$
+(regressão logística). Com até cerca de 17\,000 colunas para 340 perguntas, a
+partir de $C=1$ o modelo acerta 100\% no treino e cerca de 64\% na validação, mas
+aumentar $C$ não piora a validação, pelo que a escolha não é afetada.
 
-\textbf{Modelo B --- \emph{sentence embeddings}.} Cada pergunta é representada
-pelo seu \emph{embedding}, seguido de regressão logística. Comparamos um modelo
-treinado para inglês (\texttt{all-MiniLM-L6-v2}), um multilingue
-(\texttt{paraphrase-multilingual-mpnet-base-v2}) e um para português
-(Serafim). \todo{confirmar modelos usados}
+\textbf{Modelo B --- \emph{sentence embeddings}:} representação densa: cada
+pergunta é representada pelo seu \emph{embedding}, calculado por um modelo
+pré-treinado. Usamos os mesmos dois classificadores do Modelo A, para que uma
+diferença de resultado se deva só à representação. Comparamos quatro modelos de
+\emph{embeddings}: um treinado para inglês (\texttt{all-MiniLM-L6-v2}), dois
+multilingues (\texttt{paraphrase-multilingual-MiniLM-L12-v2} e
+\texttt{paraphrase-multilingual-mpnet-base-v2}) e um para português (Serafim).
+O modelo de \emph{embeddings} e $C$ são escolhidos como no Modelo A. Os dois
+classificadores ficaram com o MiniLM-L12 multilingue ($C=100$ na regressão
+logística, $C=10$ no LinearSVC).
 
-\todo{Modelo C (opcional): modelos de linguagem de bigramas por classe,
-classificação pela menor perplexidade.}
-
-\textbf{Avaliação.} Usamos três cenários:
+\textbf{Avaliação:} usamos três cenários:
 (i)~validação cruzada estratificada com 5 partições no treino, usada para escolher
 hiperparâmetros;
 (ii)~validação por tema (\texttt{GroupKFold} com o tema como grupo) no treino.
 Como cada tema pertence a um só grupo, este cenário testa temas e estilos de
 grupos nunca vistos;
-(iii)~o conjunto de teste oficial, usado apenas para o resultado final.
+(iii)~o conjunto de teste oficial, usado apenas para o resultado final: cada
+modelo é avaliado no teste uma vez, com a configuração já escolhida, e nenhuma
+escolha usa o teste.
 Reportamos \emph{accuracy}, F1 macro e precisão/recall por classe (média $\pm$
 desvio nas partições). Todos os passos de representação são ajustados só aos
 dados de treino de cada partição. A semente é fixa (42).
@@ -96,6 +113,10 @@ dados de treino de cada partição. A semente é fixa (42).
 % ---------------------------------------------------------------------------
 \section{Resultados}
 % ~3/4 de página
+
+A Tabela~\ref{tab:resultados} resume o F1 macro de cada modelo nos três cenários
+de avaliação, e a Tabela~\ref{tab:confusao} mostra a matriz de confusão do
+melhor modelo no teste oficial.
 
 \begin{table}[h]
 \centering
@@ -106,51 +127,109 @@ dados de treino de cada partição. A semente é fixa (42).
 \toprule
 Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
 \midrule
-Classe maioritária & \todo{0,34} & \todo{0,34} & \todo{0,34} \\
-TF-IDF + Reg.\ logística & \todo{0,65 $\pm$ 0,04} & \todo{0,59 $\pm$ 0,03} & \todo{0,72} \\
-TF-IDF + LinearSVC & \todo{} & \todo{} & \todo{} \\
-\emph{Embeddings} (inglês) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
-\emph{Embeddings} (multilingue) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
-\emph{Embeddings} (português) + Reg.\ logística & \todo{} & \todo{} & \todo{} \\
+Classe maioritária & 0,34 $\pm$ 0,00 & 0,34 $\pm$ 0,01 & 0,34 \\
+TF-IDF (palavras + caracteres) + Reg.\ logística & 0,64 $\pm$ 0,06 & 0,61 $\pm$ 0,01 & 0,71 \\
+\textbf{TF-IDF (caracteres) + LinearSVC} & \textbf{0,65} $\pm$ 0,07 & 0,58 $\pm$ 0,03 & 0,71 \\
+\emph{Embeddings} + Reg.\ logística & 0,60 $\pm$ 0,05 & 0,56 $\pm$ 0,07 & 0,58 \\
+\emph{Embeddings} + LinearSVC & 0,60 $\pm$ 0,07 & 0,56 $\pm$ 0,08 & 0,59 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Parágrafo com os resultados principais: melhor modelo, diferença entre
-representações, queda da validação estratificada para a validação por tema.}
+Todos os modelos ficam bem acima da classe maioritária. O TF-IDF supera os \emph{embeddings} nos três
+cenários e com os dois classificadores, e a diferença é maior no teste (0,71
+contra 0,58--0,59). Dentro de cada representação, os dois classificadores
+empatam, com diferenças muito menores do que o desvio entre partições: a
+representação pesa mais do que o classificador. O modelo com melhor desempenho
+na validação estratificada é o TF-IDF com n-gramas de caracteres e LinearSVC
+($C=10$), com 0,648 contra 0,644 da regressão logística com palavras e
+caracteres. Todos perdem desempenho quando o tema é novo. No teste, o TF-IDF fica
+acima do que a validação previa: o modelo final é treinado com as 340 perguntas,
+em vez de 272, e os temas do teste já foram vistos no treino. A matriz de
+confusão mostra um modelo equilibrado, com um pouco
+mais de perguntas do LLM tomadas por humanas (14) do que o contrário (11).
 
-\todo{Matriz de confusão do melhor modelo no teste oficial (figura pequena ou
-tabela 2$\times$2).}
+\begin{table}[h]
+\centering
+\small
+\caption{Matriz de confusão no teste oficial do melhor modelo pela validação
+estratificada (TF-IDF de caracteres + LinearSVC): 61 de 86 perguntas certas.}
+\label{tab:confusao}
+\begin{tabular}{lcc}
+\toprule
+ & Previsto \texttt{HUM} & Previsto \texttt{LLM} \\
+\midrule
+Real \texttt{HUM} (44) & 33 & 11 \\
+Real \texttt{LLM} (42) & 14 & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------------------
 \section{Análise}
 % ~3/4 de página
 
-\textbf{Termos mais discriminativos.} \todo{n-gramas com maior peso na regressão
-logística para cada classe, p.\ ex.\ aberturas como ``O que'' ou ``Qual país''
-nas \texttt{LLM}.}
+\textbf{Termos mais discriminativos:} na regressão logística do Modelo A,
+14 dos 30 n-gramas de palavras com mais peso aparecem num só tema, muitas vezes
+em uma ou duas perguntas (``oeste'', ``felino'', ``primeiro filme''). É
+vocabulário de tema que o modelo decora. Só 8 aparecem em cinco ou mais temas e
+são candidatos a sinais de estilo: ``em'', ``qual'', ``que país'' e
+``conquistou'' puxam para \texttt{LLM}; ``os'', ``mais'' e ``com'' puxam para
+\texttt{HUM}. As expressões regulares confirmam estes sinais: as perguntas do LLM
+começam mais vezes por ``Em que'' (14,5\% contra 9,1\%) e por ``Qual'' (50,3\%
+contra 38,3\%); as humanas têm mais dígitos (14,3\% contra 5,5\%) e vírgulas
+(14,3\% contra 8,5\%). São, no entanto, sinais fracos.
 
-\textbf{Generalização a temas novos.} \todo{quanto cai cada modelo na validação
-por tema; que representação aguenta melhor e porquê.}
+\textbf{Generalização a temas novos:} os quatro modelos da
+Tabela~\ref{tab:resultados} perdem 4 a 7 pontos de F1 da validação estratificada
+para a validação por tema; entre os \emph{embeddings} comparados, o modelo
+treinado para inglês é o que mais cai (8 a 9 pontos). O vocabulário de tema
+explica parte desta queda e também o salto do TF-IDF no teste oficial, onde os
+temas já foram vistos (0,71). Há ainda um efeito de grupo: em 5 dos 22 temas, o
+modelo atribui mais de 75\% das perguntas à mesma classe. O estilo do AMALIA
+depende do \emph{prompt} de cada grupo: na Pintura, as perguntas \texttt{LLM}
+são curtas e em molde (``Em que país nasceu Frida Kahlo?'', 7,2 palavras em
+média) e o modelo diz \texttt{LLM} a 14 de 15; nos Vinhos, são longas e
+descritivas (13,8 palavras) e o modelo diz \texttt{HUM} a todas.
 
-\textbf{Erros.} \todo{5--10 perguntas mal classificadas, com comentário: p.\ ex.\
-perguntas humanas muito ``formulaicas'' ou perguntas do LLM com detalhes
-específicos.}
+\textbf{Erros:} no teste, 12 das 86 perguntas são erradas pelos quatro modelos.
+Há três causas principais. A primeira é o vocabulário de tema que engana:
+``edição'' só aparece em perguntas sobre os Jogos Olímpicos, quase sempre
+\texttt{LLM}, e leva ao erro na pergunta humana ``Em que edição é que as
+mulheres participaram pela primeira vez nos Jogos Olímpicos?''. A segunda são
+palavras ``humanas'' em perguntas do LLM: ``mais'' em ``Qual é o animal
+terrestre mais pesado do mundo?''. A terceira são perguntas sem marcas de
+estilo, como ``Quantos habitantes tem o distrito de Coimbra?'' (\texttt{HUM}).
+O TF-IDF e os \emph{embeddings} só coincidem em 14 erros, o que indica que as
+duas representações captam sinais diferentes.
 
 % ---------------------------------------------------------------------------
 \section{Conclusões}
 % ~1/2 página
 
-\todo{Principais conclusões: até que ponto o estilo da pergunta revela o autor;
-que representação funciona melhor; limitações (poucos dados, sinal fraco, efeito
-do grupo).}
+O estilo de uma pergunta curta revela o seu autor apenas em parte: o melhor
+modelo, TF-IDF de caracteres com LinearSVC, chega a 0,65 de F1 macro na validação e a 0,71 no teste, contra 0,34 da
+classe maioritária. A forma da pergunta conta mais do que o seu significado, já
+que o TF-IDF supera os \emph{embeddings} em todos os cenários. Uma parte
+importante do sinal, porém, não é um estilo geral do LLM: é vocabulário de tema e
+o efeito do \emph{prompt} de cada grupo, que faz o estilo do AMALIA variar de tema
+para tema. As principais limitações são o tamanho dos dados (340 perguntas de
+treino), a fraqueza do sinal e um teste pequeno, em que cada erro vale cerca de
+1,2 pontos percentuais.
 
-\textbf{Ligação à Meta 3.} Na próxima meta vamos aplicar \emph{in-context
+\textbf{Ligação à Meta 3:} na próxima meta vamos aplicar \emph{in-context
 learning} ao AMALIA e a outro LLM aberto, avaliando-os no mesmo conjunto de teste
 oficial, para os comparar diretamente com estes modelos supervisionados.
 
-\textbf{Declaração de uso de IA.} \todo{descrever onde e como foram usadas
-ferramentas de IA (p.\ ex.\ apoio ao código e à revisão do texto), e que todos os
-resultados foram verificados pelo grupo.}
+\textbf{Declaração de uso de IA:} usámos o assistente Claude Code (Anthropic)
+como apoio à escrita do código, à organização do repositório e à revisão do
+texto. Exemplos de \emph{prompts} utilizados (resumidos): ``implementa o
+Modelo A com três variantes de TF-IDF (palavras, caracteres e ambas) e dois
+classificadores''; ``verifica se os dois modelos usam os mesmos
+classificadores''; ``com $C=100$ pode haver \emph{overfitting}: verifica-o'';
+``o conjunto de teste entra só na avaliação final, nunca na escolha do
+modelo''; ``confirma que os números do relatório coincidem com os notebooks''.
+As propostas do assistente foram revistas e corrigidas quando necessário. As decisões metodológicas, a interpretação dos resultados e o texto final são do
+grupo, e todos os resultados foram verificados correndo os notebooks.
 
 \end{document}
