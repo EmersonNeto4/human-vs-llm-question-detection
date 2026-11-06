@@ -114,6 +114,10 @@ dados de treino de cada partição. A semente é fixa (42).
 \section{Resultados}
 % ~3/4 de página
 
+A Tabela~\ref{tab:resultados} resume o F1 macro de cada modelo nos três cenários
+de avaliação, e a Tabela~\ref{tab:confusao} mostra a matriz de confusão do
+melhor modelo no teste oficial.
+
 \begin{table}[h]
 \centering
 \small
@@ -132,8 +136,7 @@ TF-IDF (palavras + caracteres) + Reg.\ logística & 0,64 $\pm$ 0,06 & 0,61 $\pm$
 \end{tabular}
 \end{table}
 
-Todos os modelos ficam bem acima da classe maioritária
-(Tabela~\ref{tab:resultados}). O TF-IDF supera os \emph{embeddings} nos três
+Todos os modelos ficam bem acima da classe maioritária. O TF-IDF supera os \emph{embeddings} nos três
 cenários e com os dois classificadores, e a diferença é maior no teste (0,71
 contra 0,58--0,59). Dentro de cada representação, os dois classificadores
 empatam, com diferenças muito menores do que o desvio entre partições: a
@@ -143,7 +146,7 @@ na validação estratificada é o TF-IDF com n-gramas de caracteres e LinearSVC
 caracteres. Todos perdem desempenho quando o tema é novo. No teste, o TF-IDF fica
 acima do que a validação previa: o modelo final é treinado com as 340 perguntas,
 em vez de 272, e os temas do teste já foram vistos no treino. A matriz de
-confusão (Tabela~\ref{tab:confusao}) mostra um modelo equilibrado, com um pouco
+confusão mostra um modelo equilibrado, com um pouco
 mais de perguntas do LLM tomadas por humanas (14) do que o contrário (11).
 
 \begin{table}[h]
