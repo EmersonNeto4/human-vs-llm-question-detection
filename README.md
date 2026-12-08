@@ -4,26 +4,39 @@ Projeto de Processamento de Linguagem Natural (LIACD, Universidade de Coimbra).
 
 **Grupo:** Emerson Neto e Gonçalo Bento
 
-## Meta 2: Classificação de texto por autor (HUM vs LLM)
+## Meta 3 (atual): *in-context learning*
+
+A mesma tarefa da Meta 2, agora sem treinar nenhum modelo: o AMALIA (`teex/amalia:q4_K_M`) e o Gemma 3 12B (`gemma3:12b`) classificam cada pergunta a partir de instruções e exemplos no *prompt*. Há quatro configurações: *zero-shot*, *zero-shot* com *Chain-of-Thought*, *few-shot* com exemplos aleatórios e *few-shot* com os exemplos mais parecidos. Avaliam-se com o mesmo protocolo e são comparadas com os modelos supervisionados da Meta 2.
+
+- **Entrega:** 11 de dezembro de 2026 (código + relatório final de 7 páginas + referências)
+- **Defesa final:** 14 a 18 de dezembro de 2026
+- Plano em [docs/plano_meta3.md](docs/plano_meta3.md)
+
+## Meta 2 (entregue): Classificação de texto por autor (HUM vs LLM)
 
 Classificar cada **pergunta** do conjunto de dados compilado pelos docentes como escrita por um humano (`HUM`) ou gerada pelo LLM AMALIA (`LLM`). Treinamos pelo menos dois modelos supervisionados com representações diferentes e comparamos o seu desempenho.
 
-- **Entrega:** 6 de novembro de 2026 (código + relatório de 3 páginas)
+- **Entrega:** 6 de novembro de 2026 (código + relatório de 3 páginas). O estado entregue tem a *tag* `meta-2` (`git checkout meta-2`).
 - **Defesa:** 9 de novembro de 2026
 
 ## Estrutura
 
 ```text
 data/                    conjunto de dados dos docentes (treino e teste) e particoes.json
-src/                     código partilhado: dados.py (carregar, partições), avaliacao.py (protocolo)
-notebooks/               01_dados, 02_modelo_a, 03_modelo_b, 04_avaliacao, 05_analise
-resultados/              métricas e previsões de cada modelo em CSV (juntam-se no 04_avaliacao)
+src/                     código partilhado: dados.py (carregar, partições), avaliacao.py (protocolo),
+                         icl.py (classificador por in-context learning, Meta 3)
+notebooks/               Meta 2: 01_dados, 02_modelo_a, 03_modelo_b, 04_avaliacao, 05_analise
+                         Meta 3: 06_icl_amalia, 07_icl_gemma, 08_comparacao
+resultados/              métricas e previsões de cada modelo em CSV
+  icl/                   respostas dos LLM (Meta 3), para os notebooks correrem sem GPU
 docs/
-  plano.md               plano de trabalho e divisão de tarefas
+  plano.md               plano da Meta 2
+  plano_meta3.md         plano da Meta 3
   decisoes.md            registo das decisões tomadas e porquê
-  aulas.md               o que aproveitamos das fichas das aulas
+  aulas.md               o que aproveitamos das fichas e teóricas das aulas
   enunciado_projeto.pdf  enunciado do projeto
-  relatorio/             rascunho do relatório em LaTeX
+  relatorio/             relatório da Meta 2 em LaTeX
+  relatorio_final/       relatório final (Meta 3)
 requirements.txt         dependências Python
 ```
 
@@ -83,6 +96,8 @@ Também corre no Google Colab: basta carregar as pastas `data/` e `src/` e insta
 
 Os notebooks correm por ordem (`01` a `05`): o `04_avaliacao` e o `05_analise` leem os CSV que o `01`, o `02` e o `03` gravam em `resultados/`. A primeira execução do `03_modelo_b` descarrega os quatro modelos de *embeddings* (cerca de 1,6 GB).
 
+**Meta 3:** o `06_icl_amalia` e o `07_icl_gemma` pedem as respostas aos LLM pelo Ollama, no Google Colab com GPU T4. Cada resposta fica em `resultados/icl/`. Com esses ficheiros, os notebooks voltam a correr em qualquer computador sem GPU nem Ollama. Só se chama o LLM para as respostas que faltam.
+
 ## Relatório
 
 O rascunho está em [docs/relatorio/relatorio.tex](docs/relatorio/relatorio.tex). Para compilar:
@@ -107,7 +122,7 @@ main      versões entregues (Meta 2, Meta 3); só recebe merges da dev
      └─ relatorio ...
 ```
 
-- **Cada bloco tem um issue no GitHub** (milestone "Meta 2"), com a lista de tarefas e o responsável. Antes de começar, ver qual é o issue.
+- **Cada bloco tem um issue no GitHub** (milestone "Meta 3"; os da Meta 2 estão fechados), com a lista de tarefas e o responsável. Antes de começar, ver qual é o issue.
 - **Ninguém faz push direto para a `main` nem para a `dev`.**
 - Cada bloco ou funcionalidade tem o seu ramo, criado a partir da `dev`, e volta para a `dev` por *pull request*. O outro elemento revê antes do merge.
 - A `dev` passa para a `main` por *pull request* só antes de cada entrega.
