@@ -12,6 +12,7 @@ from sklearn.model_selection import GroupKFold, StratifiedKFold
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "data"
+PARTICOES = DADOS / "particoes.json"
 
 SEED = 42
 N_PARTICOES = 5
@@ -43,20 +44,45 @@ def carregar_teste():
     return _ler("dataset_PLN_test.tsv")
 
 
-def particoes_estratificadas(treino):
-    """5 partições estratificadas pela etiqueta (índices posicionais)."""
-    cv = StratifiedKFold(n_splits=N_PARTICOES, shuffle=True, random_state=SEED)
-    return list(cv.split(treino[TEXTO], treino[ETIQUETA]))
-
-
-def particoes_por_tema(treino):
-    """5 partições em que cada tema fica todo do mesmo lado (índices posicionais)."""
+def _calcular(treino, cenario):
+    """Partições calculadas com o scikit-learn (índices posicionais)."""
+    if cenario == "estratificadas":
+        cv = StratifiedKFold(n_splits=N_PARTICOES, shuffle=True, random_state=SEED)
+        return list(cv.split(treino[TEXTO], treino[ETIQUETA]))
     cv = GroupKFold(n_splits=N_PARTICOES)
     return list(cv.split(treino[TEXTO], treino[ETIQUETA], groups=treino[GRUPO]))
 
 
-def guardar_particoes(treino, caminho=DADOS / "particoes.json"):
-    """Guarda as partições com os ids das perguntas, para reutilizar na Meta 3."""
+def _particoes(treino, cenario):
+    """Partições guardadas em data/particoes.json, em índices posicionais de `treino`.
+
+    O GroupKFold distribui os temas com o mesmo número de perguntas de forma
+    diferente consoante a versão do scikit-learn: no Colab, vários temas
+    mudavam de partição. Lidas do ficheiro, as partições são as mesmas em
+    qualquer máquina. Sem o ficheiro, calculam-se.
+    """
+    if not PARTICOES.exists():
+        return _calcular(treino, cenario)
+    posicao = pd.Series(range(len(treino)), index=treino["id"])
+    guardadas = json.loads(PARTICOES.read_text(encoding="utf-8"))[cenario]
+    return [(posicao[p["treino"]].to_numpy(), posicao[p["validacao"]].to_numpy())
+            for p in guardadas]
+
+
+def particoes_estratificadas(treino):
+    """5 partições estratificadas pela etiqueta (índices posicionais)."""
+    return _particoes(treino, "estratificadas")
+
+
+def particoes_por_tema(treino):
+    """5 partições em que cada tema fica todo do mesmo lado (índices posicionais)."""
+    return _particoes(treino, "por_tema")
+
+
+def guardar_particoes(treino, caminho=None):
+    """Calcula as partições e guarda-as com os ids das perguntas, para reutilizar na Meta 3."""
+    caminho = caminho or PARTICOES
+
     def ids(particoes):
         return [
             {"treino": treino["id"].iloc[tr].tolist(), "validacao": treino["id"].iloc[va].tolist()}
@@ -66,8 +92,8 @@ def guardar_particoes(treino, caminho=DADOS / "particoes.json"):
     conteudo = {
         "seed": SEED,
         "nota": "ids = número da linha em data/dataset_PLN_train.tsv (a contar de 0, sem cabeçalho)",
-        "estratificadas": ids(particoes_estratificadas(treino)),
-        "por_tema": ids(particoes_por_tema(treino)),
+        "estratificadas": ids(_calcular(treino, "estratificadas")),
+        "por_tema": ids(_calcular(treino, "por_tema")),
     }
     caminho.write_text(json.dumps(conteudo, ensure_ascii=False, indent=1), encoding="utf-8")
     return caminho

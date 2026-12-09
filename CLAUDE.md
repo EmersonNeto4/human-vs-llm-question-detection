@@ -20,13 +20,13 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - **Nunca usar o conjunto de teste para escolher hiperparâmetros ou modelos.**
 - Os vetorizadores e escaladores são ajustados só nos dados de treino de cada partição: usar `Pipeline` do scikit-learn.
 - **Semente fixa:** `random_state=42` em tudo.
-- **Carregar dados e partições sempre por `src.dados`** (`carregar_treino`, `carregar_teste`, `particoes_estratificadas`, `particoes_por_tema`) e **avaliar sempre com `src.avaliacao.avaliar`**. Guardar as métricas com `avaliacao.guardar(res, "<modelo>")` em `resultados/`. Não reimplementar partições nem métricas nos notebooks.
+- **Carregar dados e partições sempre por `src.dados`** (`carregar_treino`, `carregar_teste`, `particoes_estratificadas`, `particoes_por_tema`) e **avaliar sempre com `src.avaliacao.avaliar`**. Guardar as métricas com `avaliacao.guardar(res, "<modelo>")` em `resultados/`. Não reimplementar partições nem métricas nos notebooks. As partições leem-se de `data/particoes.json` (D24): o `GroupKFold` dá partições diferentes conforme a versão do scikit-learn, e o Colab tem outra.
 - O `carregar_treino()` já remove as duas ocorrências da pergunta repetida com etiquetas contraditórias (D3).
 - **Métricas:** *accuracy*, F1 macro, precisão e recall por classe; média ± desvio nas partições; referência da classe maioritária.
 
 ### Regras da Meta 3 (*in-context learning*)
 
-- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L12). Detalhes em `docs/decisoes.md`, D15–D23.
+- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L12). Detalhes em `docs/decisoes.md`, D15–D24.
 - **O classificador ICL é um estimador do scikit-learn** (`src/icl.py`): o `fit` guarda os exemplos do treino da partição e o `predict` pergunta ao LLM. Avalia-se com o mesmo `avaliacao.avaliar`. **Os exemplos do *prompt* vêm só do treino da partição.**
 - **k ∈ {4, 8, 16}** na C3 e na C4, escolhido pela validação estratificada. O teste oficial só no fim de cada notebook de LLM, com as configurações fechadas.
 - **`ChatOllama` com `temperature=0` e `seed=42`.** As respostas ficam em `resultados/icl/<llm>.jsonl` e **entram no repositório**, para os notebooks correrem sem GPU.
@@ -55,7 +55,7 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 
 ## Estrutura
 
-- `data/`: TSV de treino e teste (não alterar) e `particoes.json` (gerado pelo `01_dados`)
+- `data/`: TSV de treino e teste (não alterar) e `particoes.json` (gerado pelo `01_dados`; o `src.dados` lê as partições daqui)
 - `src/`: `dados.py` (carregamento e partições), `avaliacao.py` (protocolo dos três cenários) e `icl.py` (classificador por *in-context learning*, Meta 3)
 - `notebooks/`: um notebook por bloco, numerados. Meta 2: `01_dados` a `05_analise`. Meta 3: `06_icl_amalia`, `07_icl_gemma`, `08_comparacao`. Fazem `sys.path.insert` da raiz para importar `src`
 - `resultados/`: CSV com as métricas de cada modelo; `resultados/icl/` com as respostas dos LLM

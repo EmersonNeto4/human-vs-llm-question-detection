@@ -372,3 +372,18 @@ Os exemplos vão como turnos `user`/`assistant` (Ficha 8, Ex. 1.2), e as instru�
 **Porquê:** no teste rápido, o plano completo leva cerca de 45 min com o AMALIA e 2,5 h com o Gemma. Com 4 pedidos em simultâneo, o tempo por resposta numa T4 ficou igual ou pior.
 
 **Evidência:** [registo_meta3.md](registo_meta3.md), R2 e R4.
+
+---
+
+## D24. As partições leem-se do `data/particoes.json` (9 dez. 2026)
+
+**Decisão:** o `dados.particoes_estratificadas` e o `dados.particoes_por_tema` passam a ler as partições guardadas em `data/particoes.json` (gravado no bloco 1 pelo `01_dados`, com os ids das perguntas). Só se calculam com o scikit-learn se o ficheiro não existir. O `guardar_particoes` calcula-as sempre.
+
+**Porquê:** na primeira execução do notebook 06 no Colab, a validação por tema usou partições diferentes das da Meta 2. O `GroupKFold` atribui os temas às partições do maior para o menor, e há 15 temas com 16 perguntas. A versão do scikit-learn do projeto (1.9.1) desempata-os por uma ordenação estável, e a do Colab por uma ordenação que não o é. As partições ficam com os mesmos tamanhos (63, 63, 63, 76, 75), mas vários temas mudam de partição. Com isto:
+
+- os resultados por tema do AMALIA não eram comparáveis com os da Meta 2;
+- o notebook não reproduzia fora do Colab: faltavam na cache 610 respostas da C3 e da C4, e o `cross_validate` transformava o erro em NaN sem parar.
+
+Lidas do ficheiro, as partições são as mesmas em qualquer máquina, e neste portátil são exatamente as que o scikit-learn 1.9.1 calcula. As da Meta 2 não mudam. As estratificadas não tinham o problema, mas passam a ler-se do ficheiro pela mesma razão.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R6.
