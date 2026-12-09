@@ -53,8 +53,7 @@ MAX_TOKENS = {"C1": 10, "C2": 400, "C3": 10, "C4": 10}
 # Prompts
 # ---------------------------------------------------------------------------
 
-# A pergunta vai entre « »: sem delimitador, os modelos tomavam o pedido de
-# raciocínio da C2 como parte da pergunta e usavam-no como sinal de LLM.
+# A pergunta vai entre « », para o modelo saber exatamente que texto avaliar.
 TAREFA = (
     "Vais receber uma pergunta em português sobre um tema, entre « e ». "
     "A pergunta foi escrita por uma pessoa ou gerada por um modelo de linguagem. "
@@ -74,17 +73,20 @@ def construir_mensagens(pergunta, config, exemplos=()):
 
     As instruções vão no turno de sistema. Os exemplos vão como pares de turnos
     utilizador/assistente, para o modelo ver o formato exato da resposta.
+
+    Na C2, o "Vamos pensar passo a passo." também vai no turno de sistema. No
+    turno do utilizador, a seguir à pergunta, os dois LLM liam-no como parte da
+    pergunta e usavam-no como indício de quem a escreveu, mesmo com a pergunta
+    entre « ». O turno do utilizador é assim igual em todas as configurações.
     """
     if config == "C2":
-        sistema = f"{TAREFA} {FORMATO_COT}"
-        ultima = f"Pergunta: «{pergunta}»\n\n{GATILHO_COT}"
+        sistema = f"{TAREFA} {FORMATO_COT} {GATILHO_COT}"
     else:
         sistema = f"{TAREFA} {FORMATO_CURTO}"
-        ultima = f"Pergunta: «{pergunta}»"
     mensagens = [("system", sistema)]
     for texto, etiqueta in exemplos:
         mensagens += [("user", f"Pergunta: «{texto}»"), ("assistant", etiqueta)]
-    mensagens.append(("user", ultima))
+    mensagens.append(("user", f"Pergunta: «{pergunta}»"))
     return mensagens
 
 
