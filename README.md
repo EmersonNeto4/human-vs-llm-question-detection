@@ -33,6 +33,7 @@ docs/
   plano.md               plano da Meta 2
   plano_meta3.md         plano da Meta 3
   decisoes.md            registo das decisões tomadas e porquê
+  registo_meta3.md       diário da Meta 3: testes, resultados e achados (dados em registo_meta3/)
   aulas.md               o que aproveitamos das fichas e teóricas das aulas
   enunciado_projeto.pdf  enunciado do projeto
   relatorio/             relatório da Meta 2 em LaTeX

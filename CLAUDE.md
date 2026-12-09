@@ -26,11 +26,13 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 
 ### Regras da Meta 3 (*in-context learning*)
 
-- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L12). Detalhes em `docs/decisoes.md`, D15–D21.
+- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L12). Detalhes em `docs/decisoes.md`, D15–D23.
 - **O classificador ICL é um estimador do scikit-learn** (`src/icl.py`): o `fit` guarda os exemplos do treino da partição e o `predict` pergunta ao LLM. Avalia-se com o mesmo `avaliacao.avaliar`. **Os exemplos do *prompt* vêm só do treino da partição.**
 - **k ∈ {4, 8, 16}** na C3 e na C4, escolhido pela validação estratificada. O teste oficial só no fim de cada notebook de LLM, com as configurações fechadas.
 - **`ChatOllama` com `temperature=0` e `seed=42`.** As respostas ficam em `resultados/icl/<llm>.jsonl` e **entram no repositório**, para os notebooks correrem sem GPU.
 - Resposta sem `HUM` nem `LLM` → classe maioritária do treino, e conta como inválida (reportar o número).
+- **Forma do *prompt* (D22):** a pergunta vai entre « » e o turno do utilizador é só `Pergunta: «…»`. Na C2, o "Vamos pensar passo a passo." vai no turno de sistema: a seguir à pergunta, os LLM liam-no como parte dela.
+- **Registo contínuo:** tudo o que se corre na Meta 3 (testes, execuções dos notebooks, problemas) regista-se em `docs/registo_meta3.md`, logo a seguir: o quê, porquê, como, resultados, achados e consequências. Os achados acumulam-se no topo do ficheiro; os dados brutos ficam em `docs/registo_meta3/`.
 
 ## Convenções
 
@@ -59,5 +61,6 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - `resultados/`: CSV com as métricas de cada modelo; `resultados/icl/` com as respostas dos LLM
 - `docs/plano.md` e `docs/plano_meta3.md`: plano e divisão de tarefas de cada meta
 - `docs/decisoes.md`: registo de decisões
+- `docs/registo_meta3.md` e `docs/registo_meta3/`: diário da Meta 3 (testes, resultados, achados) e os dados brutos
 - `docs/aulas.md`: material das aulas a reaproveitar
 - `docs/relatorio/`: relatório da Meta 2 em LaTeX; `docs/relatorio_final/`: relatório final

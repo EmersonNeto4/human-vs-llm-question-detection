@@ -347,3 +347,28 @@ Os exemplos vão como turnos `user`/`assistant` (Ficha 8, Ex. 1.2), e as instru�
 - Os notebooks têm de correr do início ao fim. Com as respostas guardadas, voltam a correr em qualquer computador, sem GPU nem Ollama, e dão os mesmos números.
 - As sessões do Colab caem. Como a cache é escrita resposta a resposta, ao voltar a correr só se pedem as que faltam.
 - São resultados, como os CSV de previsões, e não modelos nem *embeddings*. Ocupam pouco (texto curto; a C2 é a maior).
+
+---
+
+## D22. Forma do *prompt*: pergunta entre « » e pedido de raciocínio no turno de sistema (9 dez. 2026)
+
+**Decisão:**
+
+- Em todas as configurações, a pergunta vai entre « », e o turno de sistema diz para avaliar só o texto entre « e ».
+- Na C2, o "Vamos pensar passo a passo." vai no **turno de sistema**, no fim das instruções, e não a seguir à pergunta. O turno do utilizador fica igual em todas as configurações: `Pergunta: «…»`.
+
+**Porquê:** no teste rápido no Colab, com o pedido a seguir à pergunta, os dois LLM liam-no como parte dela e usavam-no como indício de quem a escreveu (o Gemma como sinal de LLM, o AMALIA como sinal de humano). Com a pergunta entre « », continuaram a citá-lo 13 de 20 respostas do AMALIA e 7 de 20 do Gemma. Com o pedido no turno de sistema, 0 de 20 nos dois.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R2 a R4.
+
+**Nota:** a C2 continua a ser *zero-shot* com *Chain-of-Thought* e usa a frase de Kojima et al. (2022). Muda só o turno onde a frase está. Na formulação original, a frase vai no início da resposta do modelo, e num modelo de conversa isso não tem um lugar equivalente.
+
+---
+
+## D23. Tempos medidos: k fica em {4, 8, 16} e um pedido de cada vez (9 dez. 2026)
+
+**Decisão:** mantém-se k ∈ {4, 8, 16} na C3 e na C4 (o plano B de reduzir para {4, 16} não é preciso). Os notebooks usam `paralelo=1`.
+
+**Porquê:** no teste rápido, o plano completo leva cerca de 45 min com o AMALIA e 2,5 h com o Gemma. Com 4 pedidos em simultâneo, o tempo por resposta numa T4 ficou igual ou pior.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R2 e R4.
