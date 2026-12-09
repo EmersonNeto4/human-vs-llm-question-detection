@@ -6,8 +6,8 @@ Contexto para o Claude Code neste repositório.
 
 Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Emerson Neto e Gonçalo Bento. O enunciado está em `docs/enunciado_projeto.pdf`.
 
-- **Meta 2 (atual):** classificar perguntas por autor (`HUM` vs `LLM`) com pelo menos dois modelos supervisionados com representações diferentes. Entrega a 6 nov. 2026, defesa a 9 nov. 2026. Relatório com máximo de **3 páginas**.
-- **Meta 3 (a seguir):** a mesma tarefa com *in-context learning*, com o AMALIA (`teex/amalia:q4_K_M` via Ollama) e outro LLM aberto com menos de 21B parâmetros, comparada com os resultados da Meta 2. Relatório final com máximo de 7 páginas mais referências.
+- **Meta 2 (entregue):** classificar perguntas por autor (`HUM` vs `LLM`) com dois modelos supervisionados (TF-IDF e *embeddings*). Entregue a 6 nov. 2026; o estado entregue tem a *tag* `meta-2`. Plano em `docs/plano.md`.
+- **Meta 3 (atual):** a mesma tarefa com *in-context learning*, com o AMALIA (`teex/amalia:q4_K_M`) e o Gemma 3 12B (`gemma3:12b`), os dois pelo Ollama no Google Colab (T4). Compara-se com os resultados da Meta 2. **Entrega a 11 dez. 2026; defesa final de 14 a 18 dez.** Relatório final com o máximo de **7 páginas + referências**. Plano em `docs/plano_meta3.md`.
 
 ## Regras que não se mudam sem falar com o grupo
 
@@ -24,32 +24,40 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - O `carregar_treino()` já remove as duas ocorrências da pergunta repetida com etiquetas contraditórias (D3).
 - **Métricas:** *accuracy*, F1 macro, precisão e recall por classe; média ± desvio nas partições; referência da classe maioritária.
 
+### Regras da Meta 3 (*in-context learning*)
+
+- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L12). Detalhes em `docs/decisoes.md`, D15–D21.
+- **O classificador ICL é um estimador do scikit-learn** (`src/icl.py`): o `fit` guarda os exemplos do treino da partição e o `predict` pergunta ao LLM. Avalia-se com o mesmo `avaliacao.avaliar`. **Os exemplos do *prompt* vêm só do treino da partição.**
+- **k ∈ {4, 8, 16}** na C3 e na C4, escolhido pela validação estratificada. O teste oficial só no fim de cada notebook de LLM, com as configurações fechadas.
+- **`ChatOllama` com `temperature=0` e `seed=42`.** As respostas ficam em `resultados/icl/<llm>.jsonl` e **entram no repositório**, para os notebooks correrem sem GPU.
+- Resposta sem `HUM` nem `LLM` → classe maioritária do treino, e conta como inválida (reportar o número).
+
 ## Convenções
 
 - **Língua:** português europeu em todo o texto (notebooks, comentários, docs, relatório). Termos técnicos em inglês ficam em itálico no relatório (*embeddings*, *fine-tuning*).
 - **Nada de referências internas nos entregáveis.** Nos notebooks, no `src/` e no relatório não se citam fichas das aulas ("Ficha 3", "Exercício 3.2"), decisões ("D4", "D12") nem ficheiros de `docs/` (`decisoes.md`, `plano.md`, `aulas.md`). Esses documentos não são entregues, e as referências tornam o texto artificial. Escreve-se a razão por extenso quando for precisa ("as *stopwords* ficam porque as palavras funcionais são sinal de estilo"). As referências só se usam nos documentos internos (`docs/`, `CLAUDE.md`, README, descrições de PR e issues).
-- **Código:** Python 3, scikit-learn, sentence-transformers (versões fixadas no `requirements.txt`). O NLTK e o spaCy saíram das dependências porque nenhum notebook os usa. O estilo segue as fichas das aulas (ver `docs/aulas.md`), porque os docentes conhecem esse código.
+- **Código:** Python 3, scikit-learn, sentence-transformers, langchain-ollama (versões fixadas no `requirements.txt`). O NLTK e o spaCy saíram das dependências porque nenhum notebook os usa. O estilo segue as fichas das aulas (ver `docs/aulas.md`), porque os docentes conhecem esse código.
 - Os notebooks têm de correr do início ao fim sem erros (requisito de entrega).
 - Os notebooks são guardados sem outputs e sem metadados do *kernel* (`nbstripout`, configurado em `.gitattributes`; cada clone corre `nbstripout --install` e `git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info metadata.vscode"`). Se o `git pull` bloquear por metadados de notebooks, `git add notebooks/` resolve.
-- Não se fazem commits de modelos treinados, *embeddings* em cache ou ficheiros grandes.
+- Não se fazem commits de modelos treinados, *embeddings* em cache ou ficheiros grandes. Exceção: as respostas dos LLM em `resultados/icl/` (são resultados, não modelos).
 - As decisões novas são registadas em `docs/decisoes.md`, com data, motivo e evidência.
-- O relatório está em `docs/relatorio/relatorio.tex`. Os números nas tabelas vêm dos notebooks, nunca inventados. Os valores provisórios ficam marcados com `\todo{}`.
+- O relatório da Meta 2 está em `docs/relatorio/relatorio.tex` e não se altera. O relatório final fica em `docs/relatorio_final/`. Os números nas tabelas vêm dos notebooks, nunca inventados. Os valores provisórios ficam marcados com `\todo{}`.
 
 ## Git
 
 - **Nunca fazer commit nem push diretamente para a `main` ou a `dev`.**
 - Cada bloco ou funcionalidade tem o seu ramo, criado a partir da `dev` atualizada (p. ex. `bloco-1-dados`, `modelo-a-tfidf`). O *pull request* vai para a `dev` (`gh pr create --base dev`).
 - A `dev` só passa para a `main` antes de uma entrega, por *pull request*.
-- Cada bloco tem um issue (milestone "Meta 2"): #2 bloco 1, #3 Modelo A, #4 Modelo B, #5 extras, #6 avaliação, #7 análise, #8 relatório, #9 entrega, #10 decisões em aberto. A descrição de cada PR começa por `Closes #N`. Ir marcando as tarefas do issue à medida que ficam feitas.
+- Cada bloco tem um issue (milestone "Meta 3"): #28 organização, #29 código ICL (`src/icl.py`), #30 AMALIA (Emerson), #31 Gemma (Gonçalo), #32 comparação e análise, #33 relatório final, #34 entrega. A descrição de cada PR começa por `Closes #N`. Ir marcando as tarefas do issue à medida que ficam feitas. Os issues da Meta 2 (#2–#10) estão fechados.
 - O grupo trabalha em Windows (Emerson) e macOS (Gonçalo). Os caminhos no código são relativos e usam `pathlib` ou `/`, nunca `\`.
 
 ## Estrutura
 
 - `data/`: TSV de treino e teste (não alterar) e `particoes.json` (gerado pelo `01_dados`)
-- `src/`: `dados.py` (carregamento e partições) e `avaliacao.py` (protocolo dos três cenários)
-- `notebooks/`: um notebook por bloco, numerados (`01_dados.ipynb`, `02_modelo_a.ipynb`, ...). Fazem `sys.path.insert` da raiz para importar `src`
-- `resultados/`: CSV com as métricas de cada modelo
-- `docs/plano.md`: plano e divisão de tarefas
+- `src/`: `dados.py` (carregamento e partições), `avaliacao.py` (protocolo dos três cenários) e `icl.py` (classificador por *in-context learning*, Meta 3)
+- `notebooks/`: um notebook por bloco, numerados. Meta 2: `01_dados` a `05_analise`. Meta 3: `06_icl_amalia`, `07_icl_gemma`, `08_comparacao`. Fazem `sys.path.insert` da raiz para importar `src`
+- `resultados/`: CSV com as métricas de cada modelo; `resultados/icl/` com as respostas dos LLM
+- `docs/plano.md` e `docs/plano_meta3.md`: plano e divisão de tarefas de cada meta
 - `docs/decisoes.md`: registo de decisões
 - `docs/aulas.md`: material das aulas a reaproveitar
-- `docs/relatorio/`: relatório em LaTeX
+- `docs/relatorio/`: relatório da Meta 2 em LaTeX; `docs/relatorio_final/`: relatório final
