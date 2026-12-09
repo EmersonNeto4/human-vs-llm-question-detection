@@ -91,6 +91,26 @@ Com 4 pedidos em simultâneo: AMALIA C2 3,83 s e C4 0,68 s; Gemma C2 4,22 s e C4
 
 **Dados:** [registo_meta3/teste_rapido_tabela.csv](registo_meta3/teste_rapido_tabela.csv) (tempos, inválidas, certas, citações do pedido, por execução) e [registo_meta3/teste_rapido_respostas.csv](registo_meta3/teste_rapido_respostas.csv) (respostas em bruto; as de 300 caracteres ou mais aparecem cortadas, porque vêm da tabela mostrada no caderno).
 
+### R5. Notebook 06 (AMALIA): verificação com um LLM falso e envio para o Drive (9 dez. 2026)
+
+**O quê:** escrever o `06_icl_amalia.ipynb` e corrê-lo do início ao fim neste portátil, com o LLM e os *embeddings* substituídos por versões falsas, numa cópia temporária do repositório.
+
+**Porquê:** apanhar erros de código antes de gastar cerca de 45 min de GPU, e confirmar que o notebook volta a correr sem Ollama quando as respostas estão todas guardadas (requisito de entrega: os notebooks correm do início ao fim).
+
+**Resultados:**
+
+- Todas as células correm. O notebook pede 3 684 respostas (as 3 744 do plano menos as repetidas, que a cache aproveita) e escreve `resultados/icl_amalia.csv`, `resultados/previsoes_icl_amalia.csv` e `resultados/icl/amalia.jsonl`.
+- Uma segunda execução, com a cache completa, faz 0 chamadas ao LLM.
+- A tabela comparativa junta a referência, os modelos da Meta 2 e as quatro configurações. (Os números do LLM falso não têm significado.)
+
+**Como se corre no Colab (com o Drive):** o Google Drive faz de ponte entre o Colab e o repositório, porque o *token* do GitHub não funcionou.
+
+1. Os ficheiros necessários foram enviados para `O meu disco/pln-projeto/` pelo conector do Google Drive: `src/` (4 ficheiros), `data/` (treino e teste), `notebooks/06_icl_amalia.ipynb` e `resultados/` (referência e Meta 2).
+2. O notebook abre-se no Colab **do browser** (a extensão do VS Code pode não conseguir montar o Drive, tal como não lê os *Secrets*), com GPU T4, e corre-se tudo. A primeira célula monta o Drive, e as respostas são escritas em `pln-projeto/resultados/icl/amalia.jsonl` à medida que chegam.
+3. No fim, os resultados vêm do Drive para o repositório pelo conector, e o registo segue com os números reais (R6).
+
+**Atenção:** se o `src/icl.py` ou o notebook mudarem no repositório, têm de ser enviados outra vez para o Drive antes de correr.
+
 ### Problemas de execução no Colab (9 dez. 2026)
 
 Para não se repetirem nos notebooks 06 e 07:

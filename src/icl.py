@@ -203,6 +203,7 @@ def ler_respostas(nome):
     """
     with (PASTA_CACHE / f"{nome}.jsonl").open(encoding="utf-8") as f:
         df = pd.DataFrame([json.loads(linha) for linha in f if linha.strip()])
+    df["k"] = df["k"].astype("Int64")  # vazio na C1 e na C2
     df["etiqueta"] = [extrair(r, c) for r, c in zip(df["resposta"], df["config"])]
     df["invalida"] = df["etiqueta"].isna()
     return df
