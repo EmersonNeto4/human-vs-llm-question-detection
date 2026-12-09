@@ -53,10 +53,13 @@ MAX_TOKENS = {"C1": 10, "C2": 400, "C3": 10, "C4": 10}
 # Prompts
 # ---------------------------------------------------------------------------
 
+# A pergunta vai entre « »: sem delimitador, os modelos tomavam o pedido de
+# raciocínio da C2 como parte da pergunta e usavam-no como sinal de LLM.
 TAREFA = (
-    "Vais receber uma pergunta em português sobre um tema. "
+    "Vais receber uma pergunta em português sobre um tema, entre « e ». "
     "A pergunta foi escrita por uma pessoa ou gerada por um modelo de linguagem. "
-    "Diz quem a escreveu: HUM se foi uma pessoa, LLM se foi um modelo de linguagem."
+    "Diz quem a escreveu: HUM se foi uma pessoa, LLM se foi um modelo de linguagem. "
+    "Avalia só o texto entre « e »."
 )
 FORMATO_CURTO = "Responde só com HUM ou LLM, sem mais nada."
 FORMATO_COT = (
@@ -74,13 +77,13 @@ def construir_mensagens(pergunta, config, exemplos=()):
     """
     if config == "C2":
         sistema = f"{TAREFA} {FORMATO_COT}"
-        ultima = f"Pergunta: {pergunta}\n\n{GATILHO_COT}"
+        ultima = f"Pergunta: «{pergunta}»\n\n{GATILHO_COT}"
     else:
         sistema = f"{TAREFA} {FORMATO_CURTO}"
-        ultima = f"Pergunta: {pergunta}"
+        ultima = f"Pergunta: «{pergunta}»"
     mensagens = [("system", sistema)]
     for texto, etiqueta in exemplos:
-        mensagens += [("user", f"Pergunta: {texto}"), ("assistant", etiqueta)]
+        mensagens += [("user", f"Pergunta: «{texto}»"), ("assistant", etiqueta)]
     mensagens.append(("user", ultima))
     return mensagens
 
