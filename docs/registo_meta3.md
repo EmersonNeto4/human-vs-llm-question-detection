@@ -15,14 +15,21 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 3. **O AMALIA na C2 responde quase sempre HUM.** No teste rápido, pelo menos 17 das 20 (R4). **Confirmado no notebook 06: 97% HUM**, com justificações genéricas ("clara, concisa e bem estruturada… típico de um utilizador humano"). É a pior configuração: F1 0,36, pouco acima da classe maioritária (R6).
 4. **O Gemma raciocina por passos e demora mais.** Depois da correção, a C2 do Gemma escreve "Passo 1… Passo 2…" e passou de cerca de 5 s para 12 s por resposta (R4).
 5. **Pedir várias respostas ao mesmo tempo não acelera** numa T4: com 4 pedidos em simultâneo o tempo por resposta ficou igual ou pior (R2).
-6. **O tempo não é problema.** O plano completo leva cerca de 45 min com o AMALIA e 2,5 h com o Gemma (R4), por isso o k fica em {4, 8, 16}. O notebook 06 levou de facto cerca de 38 min (R6).
+6. **O tempo não é problema.** O plano completo leva cerca de 45 min com o AMALIA e 2,5 h com o Gemma (R4), por isso o k fica em {4, 8, 16}. O notebook 06 levou de facto cerca de 38 min (R6) e o 07 cerca de 2 h 10 min (R10).
 7. **O AMALIA fica perto do acaso e abaixo da Meta 2.** A melhor configuração é a C4 (exemplos parecidos, k = 16): F1 0,54 na estratificada, 0,48 por tema e 0,60 no teste. Os modelos supervisionados da Meta 2 têm 0,60–0,65, 0,56–0,61 e 0,58–0,71. As outras configurações ficam entre 0,36 e 0,49 (R6, R7). Na C4, a descida em temas nunca vistos (0,54 para 0,48) mostra que parte da vantagem vem de exemplos do mesmo tema.
 8. **Viés para HUM em todas as configurações.** A fração de respostas HUM vai de 52% a 97%, com classes equilibradas. Mais exemplos reduzem o viés: na C3, 94–96% de HUM com k = 4 ou 8 e 52% com k = 16 (R6, R7).
 9. **Com poucos exemplos, o AMALIA ignora-os; com 16, depende muito de quais são.** Na C3 com k = 4 e 8, o último exemplo é sempre LLM e o modelo responde HUM em 88–100% das perguntas. Com k = 16, a fração de HUM vai de 15% a 93% entre partições (R6). Para o relatório: instabilidade do *few-shot* à escolha dos exemplos. **Limitação (revisão do Gonçalo, R7):** a sequência de etiquetas da C3 é a mesma em todas as partições, por construção. O `sample(frac=1, random_state=42)` baralha sempre o mesmo número de exemplos com a mesma semente, por isso dá sempre a mesma permutação: `HLHL` com k = 4, `HLHLHLHL` com k = 8 e `HHHLLLLLHLHHLLHH` com k = 16. Mudam as perguntas, mas não a ordem das classes, por isso o efeito da ordem não se separa do efeito das perguntas. Não se muda, porque obrigaria a voltar a correr a C3 nos dois LLM; entra no relatório como limitação.
 10. **Na C4, o AMALIA não copia os vizinhos.** A resposta coincide com o vizinho mais parecido em 53–62% das perguntas (R6). A vantagem da C4 vem de exemplos do mesmo assunto, não de copiar etiquetas.
 11. **O *Chain-of-Thought* piora o AMALIA.** A C2 tem F1 0,36 contra 0,44 da C1: o raciocínio leva-o a concluir HUM quase sempre (R6).
 12. **Problema de método: o `GroupKFold` muda com a versão do scikit-learn.** Em empates de tamanho, os temas trocavam de partição no Colab. Corrigiu-se lendo as partições do `data/particoes.json` (D24, R6). Lição: guardar as partições e verificar a reprodução fora do Colab apanhou o erro.
-13. **A extração da etiqueta da C2 tem de exigir "Resposta: HUM|LLM" seguido.** A regra antiga aceitava a palavra "resposta" em qualquer frase ("para chegar à resposta, vejo se é HUM ou LLM"), e uma resposta cortada pelo limite de 400 *tokens* podia ganhar uma etiqueta em vez de contar como inválida. A proposta da revisão (linha a começar por "Resposta") deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "… típico de um utilizador humano. Resposta: HUM" na mesma linha. A regra adotada exige "Resposta" (ou "Resposta final") seguida logo da etiqueta e não muda nenhuma etiqueta do AMALIA (D25, R7). Para o Gemma, que escreve mais na C2, convém ver se há respostas cortadas.
+13. **A extração da etiqueta da C2 tem de exigir "Resposta: HUM|LLM" seguido.** A regra antiga aceitava a palavra "resposta" em qualquer frase ("para chegar à resposta, vejo se é HUM ou LLM"), e uma resposta cortada pelo limite de 400 *tokens* podia ganhar uma etiqueta em vez de contar como inválida. A proposta da revisão (linha a começar por "Resposta") deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "… típico de um utilizador humano. Resposta: HUM" na mesma linha. A regra adotada exige "Resposta" (ou "Resposta final") seguida logo da etiqueta e não muda nenhuma etiqueta do AMALIA (D25, R7). Para o Gemma, que escreve mais na C2, convém ver se há respostas cortadas. **Visto: nenhuma.** As 426 respostas da C2 do Gemma terminam em "Resposta: HUM|LLM" (R10).
+17. **O Gemma fica à frente do AMALIA, mas também abaixo da Meta 2.** F1 macro (estratificada / por tema / teste): C1 0,48 / 0,48 / 0,45 (AMALIA 0,44 / 0,44 / 0,40); C2 0,52 / 0,52 / 0,52 (0,36 / 0,36 / 0,35); C3 0,51 / 0,47 / 0,56 (0,45 / 0,49 / 0,40). A melhor do Gemma é a C4 com k = 4: 0,55 / 0,57 / 0,47 (AMALIA C4, k = 16: 0,54 / 0,48 / 0,60). O TF-IDF + LinearSVC tem 0,65 / 0,58 / 0,71 (R10).
+18. **O *Chain-of-Thought* ajuda o Gemma e piora o AMALIA.** No Gemma, a C2 tem 0,52 contra 0,48 da C1, e é a configuração mais estável nos três cenários. Mesmo assim, as justificações não separam as classes: "direta" aparece em 100% das respostas, concluam HUM ou LLM, e "factual" em 89% e 100% (R10). É o mesmo padrão do achado 16 (o "clara" e o "estruturada" do AMALIA).
+19. **O viés do Gemma muda de sentido com exemplos.** Sem exemplos responde HUM em 67% das perguntas (C1 e C2); com exemplos responde sobretudo LLM (HUM em 28–54% das respostas, conforme a configuração e o k). O AMALIA preferia HUM em todas as configurações (achado 8) (R10).
+20. **A C3 do Gemma é menos instável do que a do AMALIA, e na C4 o Gemma copia ainda menos os vizinhos.** Com a mesma sequência de etiquetas em todas as partições, a fração de HUM na C3 varia entre partições de 26% a 87% com k = 4, de 18% a 59% com k = 8 e de 18% a 37% com k = 16 (AMALIA com k = 16: 15–93%). Na C4, a resposta coincide com a etiqueta do vizinho mais parecido em 38–43% das perguntas (AMALIA: 53–62%) e com a maioria dos vizinhos em 47–52% (R10).
+21. **Na C4 do Gemma, o k escolhido na validação não se confirma no teste.** Com k = 4 tem 0,55 na estratificada e 0,57 por tema, mas 0,47 no teste, onde acerta só 13 das 44 perguntas HUM. O teste tem 86 perguntas (cerca de 1,2 pontos por erro) e não serve para escolher, por isso a escolha fica. Para o relatório: a variação entre cenários é da ordem das diferenças entre configurações (R10).
+22. **O Gemma não tem turno de sistema.** O formato de conversa no Ollama (`ollama show gemma3:12b --template`) põe as mensagens de sistema num turno do utilizador à parte (`<start_of_turn>user`). As instruções e o "Vamos pensar passo a passo." da C2 ficam num turno separado da pergunta, que era o objetivo da D22. Responde à dúvida da revisão do #36 (R7, R10). Para o relatório: o mesmo *prompt* chega aos dois modelos com uma forma diferente.
+23. **Há um artefacto de codificação no treino.** Uma pergunta HUM tem as aspas guardadas como `_x0093_…_x0094_` (nenhuma no teste, nenhuma LLM). Na C2, o Gemma conclui LLM por causa dessa marca (R10). Só afeta uma pergunta, mas é um exemplo para a análise de erros: o modelo usa sinais que vêm da preparação dos dados.
 
 ## Entradas
 
@@ -219,6 +226,88 @@ Fração de HUM na C3 com k = 16, com a cache limpa: 52% (era 59% com as respost
 
 **Consequências:** o `src/icl.py` passa a ter a regra nova, e o teste com o LLM falso continua a passar. O notebook 06 ganhou a secção "Resumo". O bloco 3 fica pronto para o PR (`Closes #30`).
 
+### R9. Notebook 07 (Gemma): verificação com um LLM falso e envio para o Drive (10 dez. 2026)
+
+**O quê:** criar o `07_icl_gemma.ipynb` a partir do 06 e corrê-lo do início ao fim neste portátil (macOS), com um LLM falso, numa cópia temporária do repositório.
+
+**Porquê:** apanhar erros de código antes de gastar cerca de 2,5 h de GPU (R4), e confirmar que o notebook volta a correr sem Ollama quando as respostas estão todas guardadas.
+
+**Como:**
+
+- O 07 é o 06 com `MODELO = "gemma3:12b"`, `cache="gemma"`, os nomes "Gemma" nas tabelas e `icl_gemma` nos ficheiros. Os *prompts*, as configurações e o protocolo são os mesmos. Duas diferenças:
+  - a introdução diz porquê o Gemma;
+  - a instalação no Colab mostra o formato de conversa do modelo (`ollama show gemma3:12b --template`), para ver onde entra o turno de sistema (dúvida da revisão do #36, R7).
+- O "Resumo" do 06 não foi copiado: escreve-se com os resultados reais.
+- Usa o `src/` do ramo `meta-3-amalia` (partições do ficheiro, D24; extração da C2, D25).
+- LLM falso: responde HUM ou LLM conforme o *hash* do *prompt*. Na C2 termina em "Resposta: …", e 1 em cada 50 respostas vem cortada a meio do raciocínio. Os *embeddings* são os verdadeiros (MiniLM-L12 em CPU).
+
+**Resultados:**
+
+- Todas as células correm, em cerca de 11 s. O notebook pede **3 744 respostas**, o mesmo número do `amalia.jsonl`. Escreve `resultados/icl_gemma.csv`, `resultados/previsoes_icl_gemma.csv` e `resultados/icl/gemma.jsonl`.
+- As respostas cortadas da C2 contam como inválidas (5 em 426), como pede a D25.
+- Segunda execução com um LLM que dá erro se for chamado: **0 pedidos**, e as métricas e as previsões ficam iguais byte a byte às da primeira.
+- (Os números do LLM falso não têm significado.)
+
+**Envio para o Drive do Gonçalo** (`O meu disco/pln-projeto/`, pelo conector do Google Drive): `src/` (4 ficheiros), `data/` (treino, teste e `particoes.json`), `notebooks/07_icl_gemma.ipynb` e `resultados/` (`referencia.csv`, `modelo_a.csv`, `modelo_b.csv`). Os tamanhos no Drive coincidem com os do repositório.
+
+**A seguir:** correr o 07 no Colab do browser (GPU T4, *Run all*), trazer `resultados/icl/gemma.jsonl` e os dois CSV para o repositório, e voltar a correr o 07 neste portátil só com a cache, para confirmar os números e que não falta nenhuma resposta. Ver também quantas respostas da C2 são cortadas pelo limite de 400 *tokens*.
+
+### R10. Notebook 07 (Gemma), execução no Colab e verificação (10 dez. 2026)
+
+**O quê:** correr o 07 no Colab (*Run all*, GPU T4, `gemma3:12b`), trazer os resultados para o repositório e confirmar que o notebook os reproduz sem GPU.
+
+**Porquê:** são os resultados do bloco 4 (#31). Também falta o 08, que lê os três ficheiros do Gemma.
+
+**Como:**
+
+- O 07 correu no Colab do browser, a partir do Drive (como o 06). As respostas foram escritas no `gemma.jsonl` do Drive à medida que chegavam: o ficheiro foi criado às 12h57 e os dois CSV às 15h04 (UTC), por isso o notebook levou cerca de **2 h 10 min**, contando a instalação. A estimativa era de 2,5 h (R4).
+- Pouco depois de acabar, o Colab desligou a sessão por inatividade. Ao voltar a correr o notebook, todas as respostas já estavam na cache: nenhum pedido novo, e os CSV foram escritos outra vez, iguais.
+- Os três ficheiros vieram do Drive pelo conector: `resultados/icl/gemma.jsonl` (973 842 bytes), `resultados/icl_gemma.csv` e `resultados/previsoes_icl_gemma.csv`. O código das células do notebook no Drive é igual ao do repositório.
+- O 07 voltou a correr neste portátil, numa cópia do repositório, com um LLM que dá erro se for chamado.
+- A análise dos exemplos da C3 e da C4 é a do `docs/registo_meta3/analise_vies.py`, com `gemma3:12b` e `cache="gemma"` no lugar do AMALIA.
+
+**Verificação:**
+
+- O notebook correu do início ao fim em cerca de 10 s, sem nenhum pedido ao LLM. O `icl_gemma.csv` e o `previsoes_icl_gemma.csv` ficaram **iguais byte a byte** aos do Colab.
+- O `gemma.jsonl` tem **3 740 respostas**, cada uma com uma chave diferente. Não são 3 744 como no AMALIA porque na C4 com k = 4 há 4 perguntas do treino com o mesmo *prompt* nas duas validações (os mesmos 4 vizinhos), e cada uma só precisa de uma resposta. Na C4 com k = 16, que o AMALIA usou, isso não acontece.
+- **0 inválidas** em todas as configurações. As 426 respostas da C2 terminam em "Resposta: HUM|LLM" (entre 426 e 1 016 caracteres, mediana 662): **nenhuma foi cortada** pelo limite de 400 *tokens*.
+- As colunas das previsões são `Gemma C1` a `Gemma C4`, e a coluna `llm` é "Gemma", como o 08 pede (comentário do Emerson no #31).
+
+**Resultados:**
+
+Escolha do k (F1 macro, validação estratificada):
+
+| | k = 4 | k = 8 | k = 16 |
+| --- | --- | --- | --- |
+| C3 | 0,467 ± 0,036 | 0,491 ± 0,053 | **0,515 ± 0,065** |
+| C4 | **0,552 ± 0,040** | 0,486 ± 0,035 | 0,518 ± 0,038 |
+
+F1 macro nos três cenários:
+
+| | Estratificada | Por tema | Teste |
+| --- | --- | --- | --- |
+| Gemma C1 | 0,48 ± 0,09 | 0,48 ± 0,04 | 0,45 |
+| Gemma C2 | 0,52 ± 0,08 | 0,52 ± 0,09 | 0,52 |
+| Gemma C3 (k = 16) | 0,51 ± 0,06 | 0,47 ± 0,06 | 0,56 |
+| Gemma C4 (k = 4) | 0,55 ± 0,04 | 0,57 ± 0,05 | 0,47 |
+
+- *Accuracy* entre 0,48 e 0,57.
+- **Matriz de confusão na validação** (certas: HUM de 175, LLM de 165): C1 115 e 55; C2 124 e 60; C3 57 e 126; C4 75 e 115.
+- **Teste, C4** (a melhor na validação): acerta 13 de 44 HUM e 29 de 42 LLM.
+- **Fração de respostas HUM** (todas as respostas guardadas): C1 e C2 67%; C3 54% (k = 4), 40% (k = 8), 34% (k = 16); C4 37% (k = 4), 28% (k = 8), 35% (k = 16).
+- **C3, fração de HUM por partição** (exemplos `HLHL`, `HLHLHLHL` e `HHHLLLLLHLHHLLHH` em todas): 0,72 / 0,50 / 0,35 / 0,26 / 0,87 com k = 4; 0,44 / 0,38 / 0,41 / 0,18 / 0,59 com k = 8; 0,26 / 0,25 / 0,37 / 0,18 / 0,35 com k = 16.
+- **C4, a resposta é igual à etiqueta do vizinho mais parecido** em 38% (k = 4), 42% (k = 8) e 43% (k = 16) das perguntas; igual à maioria dos vizinhos em 52%, 48% e 47%.
+- **C2:** 54% de respostas certas no treino. Termos nas justificações, entre as que concluem HUM (285) e LLM (141): "direta" 100% e 100%; "factual" 89% e 100%; "modelo de linguagem" 13% e 87%; "humano" 9% e 26%.
+- **Formato de conversa do Gemma** (`ollama show gemma3:12b --template`): as mensagens com papel `system` e `user` passam as duas a `<start_of_turn>user`. Não há turno de sistema.
+
+**Achados:** 17 a 23, no topo deste registo.
+
+**Consequências:**
+
+- O bloco 4 fica pronto para o PR (`Closes #31`): o notebook 07 com a secção "Resumo" e os três ficheiros de resultados.
+- O Emerson pode voltar a correr o 08 com os dois LLM.
+- Os números da análise dos exemplos (C3 por partição e vizinhos da C4) estão só neste registo. Para entrarem no relatório, têm de sair do 08 (comentário no #32).
+
 ### Problemas de execução no Colab (9 dez. 2026)
 
 Para não se repetirem nos notebooks 06 e 07:
@@ -228,3 +317,5 @@ Para não se repetirem nos notebooks 06 e 07:
 - **O *kernel* do VS Code ficou preso a ligar** depois de reiniciar. Solução: escolher de novo *Select Kernel → Colab → New Colab Server → T4*.
 - **Os *Secrets* do Colab não funcionam a partir do VS Code** (o aviso do `HF_TOKEN` mostra isso). Não afeta nada, porque nada depende deles.
 - **Uma linha de código partida no Colab** (notebook 06, execução 2): uma tecla carregada sem querer partiu `ignore_index` em duas linhas, e a célula deu `SyntaxError`. O código do repositório estava certo. Lição: se uma célula que já correu der erro de sintaxe, comparar com a versão do repositório antes de mexer no código.
+- **O Colab gratuito desliga a sessão por inatividade** (notebook 07, 10 dez.). Desta vez foi depois de o notebook acabar, e nada se perdeu. Mesmo que tivesse sido a meio, a cache guarda cada resposta no Drive logo que chega, e ao voltar a correr só se pedem as que faltam. Para não acontecer: deixar o separador do Colab visível e mexer na página de vez em quando.
+- **O primeiro `drive.mount` deu `ValueError`** (notebook 07): a autorização do Google não tinha acabado. Voltar a correr a célula resolveu.
