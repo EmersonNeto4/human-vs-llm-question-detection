@@ -135,6 +135,26 @@ def _embeddings(textos):
     return np.array([_vetores[t] for t in textos])
 
 
+# Semelhanças que diferem menos do que isto contam como empate. Entre máquinas,
+# os vetores diferem no arredondamento (cerca de 1e-7), e isso bastava para
+# trocar a ordem de dois vizinhos quase empatados: o prompt mudava.
+TOLERANCIA_EMPATE = 1e-6
+
+
+def _ordenar(semelhancas):
+    """Índices por semelhança crescente; os empates ficam pela ordem do treino."""
+    ordem = np.argsort(semelhancas, kind="stable")
+    grupos, atual = [], [ordem[0]]
+    for anterior, seguinte in zip(ordem[:-1], ordem[1:]):
+        if semelhancas[seguinte] - semelhancas[anterior] < TOLERANCIA_EMPATE:
+            atual.append(seguinte)
+        else:
+            grupos.append(sorted(atual))
+            atual = [seguinte]
+    grupos.append(sorted(atual))
+    return np.concatenate(grupos)
+
+
 # ---------------------------------------------------------------------------
 # Chamadas ao LLM, com cache em disco
 # ---------------------------------------------------------------------------
@@ -270,7 +290,7 @@ class ClassificadorICL(ClassifierMixin, BaseEstimator):
             for s in semelhancas:
                 # Os k mais parecidos, do menos para o mais parecido: o mais
                 # parecido fica mesmo antes da pergunta.
-                vizinhos = np.argsort(s, kind="stable")[-self.k:]
+                vizinhos = _ordenar(s)[-self.k:]
                 exemplos.append(list(self.treino_.iloc[vizinhos].itertuples(index=False, name=None)))
             return exemplos
         return [()] * len(X)

@@ -415,3 +415,11 @@ Lidas do ficheiro, as partições são as mesmas em qualquer máquina, e neste p
 **Porquê:** a C4 usa o modelo de *embeddings* escolhido na Meta 2. Com os dados novos, o `03_modelo_b` escolhe o MiniLM-L6 com os dois classificadores (0,60 e 0,59 na estratificada, contra 0,56 e 0,57 do MiniLM-L12). A diferença está dentro do desvio, e a alternativa era manter o MiniLM-L12 por ser multilingue. O grupo decidiu manter a regra: a C4 continua ligada ao Modelo B.
 
 **Evidência:** `notebooks/03_modelo_b.ipynb`; [registo_meta3.md](registo_meta3.md), R13.
+
+## D28. Vizinhos da C4: empates numéricos pela ordem do treino (10 dez. 2026)
+
+**Decisão:** na C4, duas semelhanças que diferem menos de 1e-6 contam como empate, e os vizinhos empatados ficam pela ordem do treino (`src/icl.py`, `_ordenar` e `TOLERANCIA_EMPATE`).
+
+**Porquê:** os *embeddings* calculados no Colab e no portátil diferem no arredondamento (cerca de 1e-7). Na pergunta "Na mecânica automóvel, o que significa a sigla DPF?", dois vizinhos diferiam só 1,8e-7, e a ordem dos dois trocava entre máquinas: o *prompt* mudava e a resposta guardada não servia. O notebook não corria sem o LLM fora do Colab, que é um requisito de entrega.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R14. Com a regra nova, as 3 962 respostas do AMALIA pedidas no Colab servem todas no portátil, e as métricas e as previsões ficam iguais às do Colab. Só 6 *prompts* têm empates destes, todos na C4 com k = 16.

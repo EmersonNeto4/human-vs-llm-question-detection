@@ -461,6 +461,43 @@ A negrito, o melhor de cada família pela estratificada. A entrada só com a per
 - O 06 (AMALIA) e o 07 (Gemma) voltam a correr no Colab com os dados e as partições novas. Na C1 e na C2, as respostas guardadas servem para as perguntas que não mudaram; na C3 e na C4, os exemplos mudam com as partições e as respostas têm de ser pedidas outra vez.
 - Depois: o 08 e o relatório final, com todos os números novos, e os achados 1 a 27 revistos.
 
+### R14. Notebook 06 (AMALIA) com os dados atualizados: Colab e verificação (10 dez. 2026)
+
+**O quê:** voltar a correr o 06 no Colab com os dados e as partições novas (R13), e confirmar no portátil que o notebook corre só com as respostas guardadas.
+
+**Como:**
+
+- No Drive (`pln-projeto/`, pelo conector), as versões novas de `data/`, `src/`, `resultados/` (referência e Meta 2) e do 06. As antigas foram para o lixo. O `amalia.jsonl` ficou, para aproveitar as respostas da C1 e da C2 das perguntas que não mudaram.
+- Colab no browser, GPU T4, *Run all*: das 17h59 às 18h25 (UTC), cerca de **26 min**.
+- No portátil, o 06 correu numa cópia temporária com a cache do Drive e com um LLM que dá erro se for chamado.
+
+**Problema: faltava uma resposta.** O portátil precisava de 1 resposta que o Colab não pediu: C4 com k = 16, pergunta "Na mecânica automóvel, o que significa a sigla DPF?". Dois dos vizinhos têm semelhanças que diferem só 1,8e-7, e o arredondamento de cada máquina trocava a ordem dos dois no *prompt*. Há 6 *prompts* com empates destes (diferença < 1e-6), todos na C4 com k = 16.
+
+**Correção (D28):** semelhanças a menos de 1e-6 contam como empate, e os empatados ficam pela ordem do treino. Com a regra nova, as 3 962 respostas que o 06 usa estão todas na cache do Colab: o portátil não pede nenhuma, e as métricas e as previsões ficam iguais às do Colab (só muda o fim de linha dos CSV, LF no Colab e CRLF no Windows).
+
+**Cache:** o `amalia.jsonl` do Drive tinha 7 490 linhas, com as respostas dos dados antigos. O `icl.ler_respostas` lê o ficheiro inteiro (respostas inválidas, tendência para cada classe), por isso ficaram só as **3 962** entradas que o 06 usa. As antigas estão no histórico do git.
+
+**Resultados (F1 macro: estratificada / por tema / teste):**
+
+| Configuração | Antes (dados antigos) | Agora |
+| --- | --- | --- |
+| C1 | 0,44 / 0,44 / 0,40 | 0,45 / 0,44 / 0,39 |
+| C2 | 0,36 / 0,36 / 0,35 | 0,37 / 0,37 / 0,33 |
+| C3 | 0,45 / 0,49 / 0,40 (k = 16) | 0,49 / 0,42 / 0,50 (k = 16) |
+| C4 | 0,54 / 0,48 / 0,60 (k = 16) | **0,56 / 0,55 / 0,57** (k = 8) |
+
+- Escolha do k (estratificada): C3 0,38 / 0,37 / 0,49 para k = 4 / 8 / 16; C4 0,51 / 0,56 / 0,55.
+- 0 respostas inválidas em 3 962.
+- Fração de HUM: C1 76%, C2 97%, C3 96% / 98% / 33% (k = 4 / 8 / 16), C4 76% / 69% / 55%.
+- Matriz da validação (360): C2 acerta 178 de 183 HUM e 6 de 177 LLM; C4 131 HUM e 75 LLM; C3 72 HUM e 110 LLM.
+
+**Achados:**
+
+- **As conclusões do AMALIA mantêm-se:** a C4 é a melhor, a C2 é a pior e o AMALIA fica abaixo dos modelos supervisionados.
+- **Mudam dois pormenores:** a C4 escolhe k = 8 e quase não cai na validação por tema (0,56 para 0,55, antes 0,54 para 0,48); a C3 com 16 exemplos passa a puxar para LLM (33% de HUM, antes 52%).
+
+**Consequências:** o 07 (Gemma) usa os mesmos vizinhos, por isso a regra nova também serve as respostas que o Gonçalo pedir no Colab. Falta o 07, depois o 08 e o relatório.
+
 ### Problemas de execução no Colab (9 dez. 2026)
 
 Para não se repetirem nos notebooks 06 e 07:
