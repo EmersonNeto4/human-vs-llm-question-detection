@@ -59,7 +59,8 @@ def validar(modelo, treino, particoes, com_treino=False):
     cada partição (`f1_macro_treino`), para medir o overfitting.
     """
     r = cross_validate(clone(modelo), treino[dados.TEXTO], treino[dados.ETIQUETA],
-                       cv=particoes, scoring=METRICAS, return_train_score=com_treino)
+                       cv=particoes, scoring=METRICAS, return_train_score=com_treino,
+                       error_score="raise")  # um erro numa partição para tudo, em vez de dar NaN
     linha = {}
     for m in METRICAS:
         valores = r[f"test_{m}"]

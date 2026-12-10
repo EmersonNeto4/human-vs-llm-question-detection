@@ -12,10 +12,17 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 
 1. **Os LLM tratam tudo o que está no turno do utilizador como texto a avaliar.** O "Vamos pensar passo a passo." da C2, posto a seguir à pergunta, foi usado como indício de quem a escreveu: o Gemma via-o como sinal de LLM, o AMALIA como sinal de humano. Pôr a pergunta entre « » não chegou. Só se resolveu passando o pedido para o turno de sistema (R2–R4). É um exemplo concreto da sensibilidade dos LLM à forma do *prompt*.
 2. **Os dois LLM cumprem o formato da resposta.** 0 inválidas em todas as configurações e execuções (R2–R4), também na C2, que tem de terminar com `Resposta: HUM|LLM`.
-3. **O AMALIA na C2 tende a responder sempre HUM.** Na execução 3, pelo menos 17 das 20 respostas dizem HUM (as outras 3 aparecem cortadas na tabela), com justificações genéricas ("clara, concisa e bem estruturada… típico de um utilizador humano"). A confirmar com as 340 perguntas no notebook 06 (R4).
+3. **O AMALIA na C2 responde quase sempre HUM.** No teste rápido, pelo menos 17 das 20 (R4). **Confirmado no notebook 06: 97% HUM**, com justificações genéricas ("clara, concisa e bem estruturada… típico de um utilizador humano"). É a pior configuração: F1 0,36, pouco acima da classe maioritária (R6).
 4. **O Gemma raciocina por passos e demora mais.** Depois da correção, a C2 do Gemma escreve "Passo 1… Passo 2…" e passou de cerca de 5 s para 12 s por resposta (R4).
 5. **Pedir várias respostas ao mesmo tempo não acelera** numa T4: com 4 pedidos em simultâneo o tempo por resposta ficou igual ou pior (R2).
-6. **O tempo não é problema.** O plano completo leva cerca de 45 min com o AMALIA e 2,5 h com o Gemma (R4), por isso o k fica em {4, 8, 16}.
+6. **O tempo não é problema.** O plano completo leva cerca de 45 min com o AMALIA e 2,5 h com o Gemma (R4), por isso o k fica em {4, 8, 16}. O notebook 06 levou de facto cerca de 38 min (R6).
+7. **O AMALIA fica perto do acaso e abaixo da Meta 2.** A melhor configuração é a C4 (exemplos parecidos, k = 16): F1 0,54 na estratificada, 0,48 por tema e 0,60 no teste. Os modelos supervisionados da Meta 2 têm 0,60–0,65, 0,56–0,61 e 0,58–0,71. As outras configurações ficam entre 0,36 e 0,49 (R6, R7). Na C4, a descida em temas nunca vistos (0,54 para 0,48) mostra que parte da vantagem vem de exemplos do mesmo tema.
+8. **Viés para HUM em todas as configurações.** A fração de respostas HUM vai de 52% a 97%, com classes equilibradas. Mais exemplos reduzem o viés: na C3, 94–96% de HUM com k = 4 ou 8 e 52% com k = 16 (R6, R7).
+9. **Com poucos exemplos, o AMALIA ignora-os; com 16, depende muito de quais são.** Na C3 com k = 4 e 8, o último exemplo é sempre LLM e o modelo responde HUM em 88–100% das perguntas. Com k = 16, a fração de HUM vai de 15% a 93% entre partições (R6). Para o relatório: instabilidade do *few-shot* à escolha dos exemplos. **Limitação (revisão do Gonçalo, R7):** a sequência de etiquetas da C3 é a mesma em todas as partições, por construção. O `sample(frac=1, random_state=42)` baralha sempre o mesmo número de exemplos com a mesma semente, por isso dá sempre a mesma permutação: `HLHL` com k = 4, `HLHLHLHL` com k = 8 e `HHHLLLLLHLHHLLHH` com k = 16. Mudam as perguntas, mas não a ordem das classes, por isso o efeito da ordem não se separa do efeito das perguntas. Não se muda, porque obrigaria a voltar a correr a C3 nos dois LLM; entra no relatório como limitação.
+10. **Na C4, o AMALIA não copia os vizinhos.** A resposta coincide com o vizinho mais parecido em 53–62% das perguntas (R6). A vantagem da C4 vem de exemplos do mesmo assunto, não de copiar etiquetas.
+11. **O *Chain-of-Thought* piora o AMALIA.** A C2 tem F1 0,36 contra 0,44 da C1: o raciocínio leva-o a concluir HUM quase sempre (R6).
+12. **Problema de método: o `GroupKFold` muda com a versão do scikit-learn.** Em empates de tamanho, os temas trocavam de partição no Colab. Corrigiu-se lendo as partições do `data/particoes.json` (D24, R6). Lição: guardar as partições e verificar a reprodução fora do Colab apanhou o erro.
+13. **A extração da etiqueta da C2 tem de exigir "Resposta: HUM|LLM" seguido.** A regra antiga aceitava a palavra "resposta" em qualquer frase ("para chegar à resposta, vejo se é HUM ou LLM"), e uma resposta cortada pelo limite de 400 *tokens* podia ganhar uma etiqueta em vez de contar como inválida. A proposta da revisão (linha a começar por "Resposta") deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "… típico de um utilizador humano. Resposta: HUM" na mesma linha. A regra adotada exige "Resposta" (ou "Resposta final") seguida logo da etiqueta e não muda nenhuma etiqueta do AMALIA (D25, R7). Para o Gemma, que escreve mais na C2, convém ver se há respostas cortadas.
 
 ## Entradas
 
@@ -91,6 +98,127 @@ Com 4 pedidos em simultâneo: AMALIA C2 3,83 s e C4 0,68 s; Gemma C2 4,22 s e C4
 
 **Dados:** [registo_meta3/teste_rapido_tabela.csv](registo_meta3/teste_rapido_tabela.csv) (tempos, inválidas, certas, citações do pedido, por execução) e [registo_meta3/teste_rapido_respostas.csv](registo_meta3/teste_rapido_respostas.csv) (respostas em bruto; as de 300 caracteres ou mais aparecem cortadas, porque vêm da tabela mostrada no caderno).
 
+### R5. Notebook 06 (AMALIA): verificação com um LLM falso e envio para o Drive (9 dez. 2026)
+
+**O quê:** escrever o `06_icl_amalia.ipynb` e corrê-lo do início ao fim neste portátil, com o LLM e os *embeddings* substituídos por versões falsas, numa cópia temporária do repositório.
+
+**Porquê:** apanhar erros de código antes de gastar cerca de 45 min de GPU, e confirmar que o notebook volta a correr sem Ollama quando as respostas estão todas guardadas (requisito de entrega: os notebooks correm do início ao fim).
+
+**Resultados:**
+
+- Todas as células correm. O notebook pede 3 684 respostas (as 3 744 do plano menos as repetidas, que a cache aproveita) e escreve `resultados/icl_amalia.csv`, `resultados/previsoes_icl_amalia.csv` e `resultados/icl/amalia.jsonl`.
+- Uma segunda execução, com a cache completa, faz 0 chamadas ao LLM.
+- A tabela comparativa junta a referência, os modelos da Meta 2 e as quatro configurações. (Os números do LLM falso não têm significado.)
+
+**Como se corre no Colab (com o Drive):** o Google Drive faz de ponte entre o Colab e o repositório, porque o *token* do GitHub não funcionou.
+
+1. Os ficheiros necessários foram enviados para `O meu disco/pln-projeto/` pelo conector do Google Drive: `src/` (4 ficheiros), `data/` (treino e teste), `notebooks/06_icl_amalia.ipynb` e `resultados/` (referência e Meta 2).
+2. O notebook abre-se no Colab **do browser** (a extensão do VS Code pode não conseguir montar o Drive, tal como não lê os *Secrets*), com GPU T4, e corre-se tudo. A primeira célula monta o Drive, e as respostas são escritas em `pln-projeto/resultados/icl/amalia.jsonl` à medida que chegam.
+3. No fim, os resultados vêm do Drive para o repositório pelo conector, e o registo segue com os números reais (R6).
+
+**Atenção:** se o `src/icl.py` ou o notebook mudarem no repositório, têm de ser enviados outra vez para o Drive antes de correr.
+
+### R6. Notebook 06 (AMALIA), execução 1 no Colab (9 dez. 2026)
+
+**O quê:** o `06_icl_amalia.ipynb` completo com o AMALIA verdadeiro: grelha do k na C3 e na C4, as quatro configurações nos três cenários, e o teste oficial uma vez por configuração.
+
+**Porquê:** é o bloco 3 do plano, o primeiro resultado real da Meta 3.
+
+**Como:** Colab no browser, GPU T4, *Run all*, com os ficheiros no Google Drive (fluxo da R5). Durou cerca de 38 min, da montagem do Drive (13h20) à última escrita (13h58), dentro da previsão de 45 min da R4. Correu sem erros: 3 744 respostas, **0 inválidas**. Tempos por resposta: C1 0,1 s, C2 2,1–2,2 s, C3 0,1–0,2 s, C4 0,3–0,8 s (sobe com o k).
+
+**Escolha do k** (F1 macro, validação estratificada):
+
+| | k = 4 | k = 8 | k = 16 |
+| --- | --- | --- | --- |
+| C3 | 0,392 | 0,383 | **0,446** |
+| C4 | 0,509 | 0,519 | **0,535** |
+
+Nas duas configurações escolhe-se k = 16, mas na C4 as diferenças cabem no desvio (cerca de 0,04).
+
+**Resultados** (F1 macro; média ± desvio nas 5 partições):
+
+| | Estratificada | Por tema* | Teste |
+| --- | --- | --- | --- |
+| Classe maioritária | 0,34 | 0,34 | 0,34 |
+| Meta 2, melhor (TF-IDF + LinearSVC / Regressão logística) | 0,65 ± 0,07 | 0,61 ± 0,01 | 0,71 |
+| AMALIA C1 | 0,44 ± 0,06 | 0,44 ± 0,02 | 0,40 |
+| AMALIA C2 | 0,36 ± 0,02 | 0,36 ± 0,05 | 0,35 |
+| AMALIA C3 (k = 16) | 0,45 ± 0,07 | 0,44 ± 0,05 | 0,40 |
+| AMALIA C4 (k = 16) | **0,54 ± 0,04** | 0,46 ± 0,03 | **0,60** |
+
+\* A coluna "por tema" desta execução **não vale**: usou partições diferentes das da Meta 2 (ver o problema abaixo). As colunas estratificada e teste valem e não mudam.
+
+**Fração de respostas HUM** (as classes estão equilibradas: 175 HUM e 165 LLM no treino):
+
+| C1 | C2 | C3 k=4 | C3 k=8 | C3 k=16 | C4 k=4 | C4 k=8 | C4 k=16 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0,76 | 0,97 | 0,94 | 0,96 | 0,59 | 0,76 | 0,67 | 0,63 |
+
+**Análise do enviesamento** (feita neste portátil a partir das respostas guardadas; script em [registo_meta3/analise_vies.py](registo_meta3/analise_vies.py)):
+
+- **C3:** na validação estratificada, cada partição usa um único conjunto de exemplos.
+  - Com k = 4 e k = 8, os exemplos alternam HUM, LLM, HUM, LLM… e o último é sempre LLM. Mesmo assim, o modelo responde HUM em 88% a 100% das perguntas. Não copia o último exemplo: ignora-os.
+  - Com k = 16, o último exemplo é sempre HUM. Mesmo assim, a fração de HUM varia de 15% a 93% entre partições, consoante os exemplos sorteados.
+- **C4:** a resposta coincide com a etiqueta do vizinho mais parecido em só 53% a 62% das perguntas, e com a maioria dos vizinhos em 59%. O modelo também não copia os exemplos.
+- **C2:** as justificações são quase sempre a mesma ("clara, concisa e bem estruturada… típico de um utilizador humano"), e chega a concluir HUM depois de descrever a pergunta como "pouco natural".
+
+**Problema encontrado: as partições por tema do Colab não eram as da Meta 2.**
+
+- Ao correr o notebook neste portátil só com as respostas guardadas (para confirmar que reproduz sem GPU), as previsões no teste e os resultados estratificados saíram iguais. A C1 e a C2 por tema, porém, saíram diferentes: por exemplo, F1 de 0,440 ± 0,037 em vez de 0,437 ± 0,022. Na C3 e na C4 por tema faltavam 610 respostas na cache. Sem LLM, o `cross_validate` transforma o erro em NaN e não para, e foi por isso que a reprodução pareceu passar.
+- **Causa:** o `GroupKFold` distribui os temas do maior para o menor, e há 15 temas com 16 perguntas. Para os desempatar, o scikit-learn 1.9.1 (o do projeto) usa uma ordenação estável, e a versão do Colab uma ordenação instável. As partições ficam com os mesmos tamanhos (63, 63, 63, 76, 75), mas os temas trocam de partição.
+- **Confirmação:**
+  - com a ordenação instável, a C1 dá exatamente os números do Colab, e não falta nenhuma resposta;
+  - com a estável, as partições são idênticas às do `data/particoes.json` da Meta 2.
+
+**Consequências:**
+
+- O `src/dados.py` passa a ler as partições do `data/particoes.json` (D24). Verificado: dão exatamente as partições que o scikit-learn 1.9.1 calcula, nos dois cenários, por isso a Meta 2 não muda. O Gonçalo (notebook 07, Gemma) fica protegido do mesmo problema.
+- O `avaliacao.validar` passa a usar `error_score="raise"`: um erro numa partição (por exemplo, uma resposta em falta sem Ollama) para o notebook, em vez de dar NaN em silêncio. Verificado: a reprodução local passou a parar com o erro.
+- O `dados.py` e o `avaliacao.py` novos e o `particoes.json` foram enviados para o Drive (as versões antigas foram para o lixo do Drive).
+- O notebook 06 tem de voltar a correr no Colab. A cache aproveita tudo menos as 610 respostas que faltam: cerca de 5 min de pedidos (C3 340 × 0,2 s; C4 270 × 0,8 s), mais a preparação. As 610 respostas das partições erradas saem da cache do repositório e ficam guardadas em `registo_meta3/`.
+- Achados novos: 7 a 12.
+
+**Dados:** [registo_meta3/icl_amalia_execucao1.csv](registo_meta3/icl_amalia_execucao1.csv) (métricas desta execução, com a coluna por tema inválida).
+
+### R7. Notebook 06, execução 2, e revisão do Gonçalo (9 e 10 dez. 2026)
+
+**O quê:** voltar a correr o notebook 06 no Colab com as partições corrigidas (D24), e tratar a revisão do Gonçalo aos PR #35 e #36.
+
+**Como:** sessão nova do Colab, *Run all*. A célula da avaliação deu um `SyntaxError`, porque a linha `pd.concat(resultados, ignore_index=True)` tinha ficado partida (`igno` / `e_index`) por uma tecla carregada sem querer no Colab. Corrigida à mão, a célula e as seguintes correram sem erros.
+
+**Resultados:**
+
+- Pediram-se exatamente as 610 respostas que faltavam: 340 da C3 e 270 da C4 (cerca de 0,1–0,8 s por resposta). As outras vieram da cache, e a escolha do k ficou igual (k = 16 nas duas).
+- A cache no Drive ficou com 4 354 respostas. As 610 das partições erradas da execução 1 saíram do `resultados/icl/amalia.jsonl` (fica com as 3 744 que o notebook usa) e estão em [registo_meta3/amalia_particoes_colab.jsonl](registo_meta3/amalia_particoes_colab.jsonl).
+- **Reprodução neste portátil, sem GPU nem Ollama:** com as partições do ficheiro e com `error_score="raise"`, o notebook corre do início ao fim sem pedir nada ao LLM. As métricas coincidem com as do Colab (diferença máxima 0,0), e as previsões no teste também.
+
+Resultados finais (F1 macro). A estratificada e o teste são os da R6; por tema muda:
+
+| | Estratificada | Por tema | Teste |
+| --- | --- | --- | --- |
+| AMALIA C1 | 0,44 ± 0,06 | 0,44 ± 0,04 | 0,40 |
+| AMALIA C2 | 0,36 ± 0,02 | 0,36 ± 0,03 | 0,35 |
+| AMALIA C3 (k = 16) | 0,45 ± 0,07 | 0,49 ± 0,05 | 0,40 |
+| AMALIA C4 (k = 16) | 0,54 ± 0,04 | 0,48 ± 0,03 | 0,60 |
+
+Fração de HUM na C3 com k = 16, com a cache limpa: 52% (era 59% com as respostas das partições erradas).
+
+**Revisão do Gonçalo (aprovou e integrou o #35 e o #36):**
+
+1. **Extração da C2.** A regra `resposta[^\n]*?\b(HUM|LLM)\b` aceitava a palavra "resposta" a meio de uma frase, por isso uma resposta cortada antes da linha final podia ganhar uma etiqueta. A proposta dele (exigir que a linha comece por "Resposta") foi testada nas 426 respostas da C2 do AMALIA: **340 passariam a inválidas**, porque o AMALIA escreve "Resposta: HUM" no fim da mesma linha. Regra adotada: "Resposta" (ou "Resposta final") seguida logo da etiqueta, só com pontuação pelo meio (D25).
+   - Casos verificados:
+     - "Para chegar à resposta, vejo se é HUM ou LLM.\nPasso 1…" → inválida;
+     - "**Resposta:** HUM" → HUM;
+     - "Resposta final: llm" → LLM;
+     - "… humano. Resposta: HUM" → HUM.
+   - Nas respostas do AMALIA não muda nenhuma etiqueta (0 alterações, 0 inválidas). Nenhuma foi cortada: a mais longa tem 531 caracteres, e todas terminam na etiqueta.
+   - Fica um caso ambíguo: "Resposta: HUM ou LLM? Diria LLM" dá HUM.
+2. **Ordem das classes na C3.** Confirmado: a sequência de etiquetas é a mesma em todas as partições, por construção. Explicação no achado 9; entra no relatório como limitação.
+3. **Descrição do #36 contraditória** quanto à dependência do #35. Os dois já estão integrados, pela ordem certa.
+4. **A dúvida sobre o turno de sistema do Gemma** fica com o Gonçalo, para o notebook 07.
+
+**Consequências:** o `src/icl.py` passa a ter a regra nova, e o teste com o LLM falso continua a passar. O notebook 06 ganhou a secção "Resumo". O bloco 3 fica pronto para o PR (`Closes #30`).
+
 ### Problemas de execução no Colab (9 dez. 2026)
 
 Para não se repetirem nos notebooks 06 e 07:
@@ -99,3 +227,4 @@ Para não se repetirem nos notebooks 06 e 07:
 - **`apt-get install zstd` falhou** (lista de pacotes desatualizada), e sem o `zstd` o instalador do Ollama não corre. Solução: `apt-get update` antes.
 - **O *kernel* do VS Code ficou preso a ligar** depois de reiniciar. Solução: escolher de novo *Select Kernel → Colab → New Colab Server → T4*.
 - **Os *Secrets* do Colab não funcionam a partir do VS Code** (o aviso do `HF_TOKEN` mostra isso). Não afeta nada, porque nada depende deles.
+- **Uma linha de código partida no Colab** (notebook 06, execução 2): uma tecla carregada sem querer partiu `ignore_index` em duas linhas, e a célula deu `SyntaxError`. O código do repositório estava certo. Lição: se uma célula que já correu der erro de sintaxe, comparar com a versão do repositório antes de mexer no código.
