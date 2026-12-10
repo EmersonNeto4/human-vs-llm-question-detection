@@ -32,7 +32,7 @@ Os detalhes e as razões estão em [decisoes.md](decisoes.md) (D15 a D21).
 | Bloco | O quê | Quem | Quando |
 | --- | --- | --- | --- |
 | 1. Organização | Este plano, decisões D15–D21, `aulas.md` (Fichas 7–9 e teóricas), `CLAUDE.md`, milestone e issues | Emerson | ter 8 |
-| 2. Código ICL | `src/icl.py`: estimador, *prompts*, extração da etiqueta, cache das respostas. `langchain-ollama` no `requirements.txt`. Teste rápido no Colab com cerca de 20 perguntas, para medir o tempo por chamada | Emerson | ter 8 |
+| 2. Código ICL | `src/icl.py`: estimador, *prompts*, extração da etiqueta, cache das respostas. `langchain-ollama` no `requirements.txt`. Teste rápido no Colab com cerca de 20 perguntas, para medir o tempo por chamada. **Feito a 9 dez.** (registo R1–R4, D22, D23) | Emerson | ter 8 |
 | 3. AMALIA | `06_icl_amalia.ipynb`: C1–C4, escolha do k na validação estratificada, três cenários, `resultados/icl_amalia.csv` e previsões | Emerson | qua 9 |
 | 4. Gemma | `07_icl_gemma.ipynb`: igual ao 06, com o `gemma3:12b` | Gonçalo | qua 9 |
 | 5. Comparação e análise | `08_comparacao.ipynb`: tabela Meta 2 + Meta 3, matriz de confusão, respostas inválidas, queda na validação por tema, erros comentados, exemplos de raciocínio da C2, concordância entre os LLM e o TF-IDF | Os dois | qua 9 – qui 10 |
@@ -48,7 +48,9 @@ Os detalhes e as razões estão em [decisoes.md](decisoes.md) (D15 a D21).
 | C3 | 1 446 | 3 × 340 na estratificada (um por valor de k), depois 340 + 86 com o k escolhido. O *prompt* é o mesmo em toda a partição e o Ollama reaproveita-o |
 | C4 | 1 446 | igual à C3, mas o *prompt* muda em cada pergunta |
 
-São cerca de 3 700 chamadas por LLM. O tempo real mede-se no teste rápido do bloco 2. Se não houver tempo, o k da C3 e da C4 fica só em {4, 16}.
+São cerca de 3 700 chamadas por LLM. **Tempo medido no teste rápido do bloco 2** (registo R4): cerca de **45 min com o AMALIA** e **2,5 h com o Gemma**, quase metade na C2. Por isso o k fica em {4, 8, 16} e os pedidos vão um de cada vez (D23).
+
+**Registo contínuo:** tudo o que se corre (testes, execuções dos notebooks, problemas) fica em [registo_meta3.md](registo_meta3.md), com o porquê, os resultados, os achados e o que mudou. Os achados acumulam-se no topo desse ficheiro e alimentam a análise de erros, o relatório final e a defesa.
 
 **Cuidados com o Colab:** a sessão gratuita desliga-se ao fim de algumas horas ou se ficar parada. A cache em `resultados/icl/` é escrita a cada resposta. Deve ficar no Google Drive (repositório clonado para o Drive) ou ser descarregada no fim de cada configuração. Se a sessão cair, volta-se a correr e só se pedem as respostas que faltam.
 

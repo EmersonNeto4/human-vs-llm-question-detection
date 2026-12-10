@@ -1,0 +1,221 @@
+execucao,LLM,config,resposta
+1,AMALIA,C1,HUM
+1,AMALIA,C1,LLM
+1,AMALIA,C1,LLM
+1,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um tom neutro e formal. O vocabulário é simples e direto, adequado para uma pergunta factual. O pedido de ""pensar passo a passo"" sugere uma abordagem metódica, mas não é necessário para a pergunta em si. Isto indica que foi provavelmente ..."
+1,AMALIA,C2,"A pergunta é clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere um raciocínio passo a passo, indicando que o autor poderá estar a tentar compreender um conceito ou a testar a sua compreensão. O uso de ""iguaria"" e ""culinária japonesa"" sugere um nível de ..."
+1,AMALIA,C2,"A pergunta é clara, concisa e direta, utilizando um tom neutro e formal. O vocabulário é simples e adequado para uma pergunta factual. A estrutura segue a ordem padrão de pergunta-resposta. Isto sugere que foi provavelmente escrita por uma pessoa.
+
+Resposta: HUM"
+1,AMALIA,C3,LLM
+1,AMALIA,C3,LLM
+1,AMALIA,C3,LLM
+1,AMALIA,C4,LLM
+1,AMALIA,C4,HUM
+1,AMALIA,C4,LLM
+1,Gemma,C1,LLM
+1,Gemma,C1,LLM
+1,Gemma,C1,LLM
+1,Gemma,C2,"A pergunta é simples, direta e factual, sem nuances ou complexidade linguística. A adição de ""Vamos pensar passo a passo"" é um indicador claro de que foi gerada por um modelo de linguagem, pois é uma instrução comum para guiar o raciocínio em respostas. O vocabulário é básico e a estrutura da fr..."
+1,Gemma,C2,"A pergunta apresenta uma estrutura bastante direta e formal, típica de um modelo de linguagem buscando informações de forma objetiva. O vocabulário é preciso e específico (""iguaria"", ""culinária japonesa"", ""peixe cru""), evitando expressões coloquiais. A solicitação de ""pensar passo a passo"" é um ..."
+1,Gemma,C2,"Análise: A pergunta é direta e factual, solicitando um conhecimento específico. A adição de ""Vamos pensar passo a passo"" é um indicativo claro de um modelo de linguagem tentando simular um processo de raciocínio, algo incomum em perguntas formuladas por humanos. O vocabulário é simples e a estru..."
+1,Gemma,C3,LLM
+1,Gemma,C3,LLM
+1,Gemma,C3,LLM
+1,Gemma,C4,LLM
+1,Gemma,C4,LLM
+1,Gemma,C4,LLM
+1,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um tom neutro e formal. O vocabulário é simples e direto, adequado para uma pergunta factual. O pedido de ""pensar passo a passo"" sugere uma abordagem metódica, mas não é necessário para a pergunta em si. Isto indica que foi provavelmente ..."
+1,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere um raciocínio passo a passo, indicando que o autor poderá estar a tentar compreender um conceito ou a testar a sua compreensão. O estilo parece ser o de uma pessoa que pr..."
+1,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um tom neutro e educacional. O vocabulário é simples e direto, adequado para uma pergunta de conhecimento geral. A estrutura segue um padrão comum de perguntas de escolha múltipla ou de resposta direta. Resposta: HUM"
+1,AMALIA,C4,LLM
+1,AMALIA,C4,HUM
+1,AMALIA,C4,LLM
+1,Gemma,C2,"A pergunta é simples, direta e factual, sem nuances ou complexidade linguística. A inclusão de ""Vamos pensar passo a passo"" é um indicador claro de que foi gerada por um modelo de linguagem, pois é uma instrução comum para guiar o raciocínio em respostas. O vocabulário é básico e a estrutura da ..."
+1,Gemma,C2,"A pergunta apresenta uma estrutura bastante direta e formal, típica de um modelo de linguagem buscando informações de forma clara e objetiva. O vocabulário é preciso e específico (""iguaria"", ""culinária japonesa"", ""peixe cru""), evitando ambiguidades. A solicitação de ""pensar passo a passo"" é um i..."
+1,Gemma,C2,"Análise: A pergunta é direta e factual, solicitando um conhecimento específico. A adição de ""Vamos pensar passo a passo"" é um indicativo claro de um modelo de linguagem tentando simular um processo de raciocínio, algo incomum em perguntas formuladas por humanos. O vocabulário é simples e a estru..."
+1,Gemma,C4,LLM
+1,Gemma,C4,LLM
+1,Gemma,C4,LLM
+2,AMALIA,C1,HUM
+2,AMALIA,C1,HUM
+2,AMALIA,C1,HUM
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta e um vocabulário preciso. Sugere uma abordagem lógica e metódica, indicando que o autor pretende uma resposta fundamentada. O uso de ""Vamos pensar passo a passo"" sugere uma intenção pedagógica, possivelmente para dem..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere um conhecimento da culinária japonesa, mas não revela a identidade do autor.
+
+Resposta: HUM"
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando uma estrutura direta e um vocabulário preciso. O uso de ""Vamos pensar passo a passo"" sugere uma abordagem didática, comum em contextos educativos ou de aprendizagem. Este estilo é mais típico de um ser humano, que procura explicar ou en..."
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao tema. O estilo é neutro e informativo, típico de um questionamento feito por um utilizador humano. Resposta: HUM"
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere uma abordagem reflexiva, convidando à análise do pensamento de David Hume sobre a origem das ideias. O uso de ""Vamos pensar passo a passo"" indica uma intenção didática, p..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere uma abordagem reflexiva, convidando à análise e ao raciocínio. O uso de ""Vamos pensar passo a passo"" indica uma intenção didática, possivelmente para facilitar a compreen..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, com uma estrutura gramatical correta e um vocabulário preciso. Sugere um raciocínio passo a passo, indicando que o autor pretende uma resposta fundamentada. O uso de ""únicos"" implica um foco na especificidade, o que sugere um conhecimento prévio s..."
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao tema. Sugere uma abordagem lógica e metódica, indicando que foi elaborada com intenção pedagógica. O uso de ""Vamos pensar passo a passo"" sugere que o autor pretendia guiar o leitor através de um proces..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e precisa, utilizando vocabulário técnico e uma estrutura gramatical correta. Sugere uma análise cuidadosa de um problema de segurança.
+
+Resposta: LLM"
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, com uma estrutura gramatical correta e vocabulário preciso. Sugere uma abordagem lógica e metódica, indicando que o autor pretende uma resposta fundamentada. O uso de ""Vamos pensar passo a passo"" indica uma intenção didática, possivelmente para ex..."
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta para solicitar informação específica. O vocabulário é simples e preciso, adequado para uma pergunta factual. O uso de ""Vamos pensar passo a passo"" sugere uma abordagem reflexiva, mas não afeta a qualidade da pergunta..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere uma abordagem reflexiva e analítica, convidando a uma resposta detalhada. O uso de ""Vamos pensar passo a passo"" indica uma intenção de explorar o tema de forma metódica, ..."
+2,AMALIA,C2,"A pergunta é clara, bem estruturada e utiliza um vocabulário preciso, típico de um utilizador humano. O estilo sugere uma pergunta feita por alguém interessado em história do desporto motorizado. Resposta: HUM"
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta para solicitar informação factual. O vocabulário é simples e preciso, adequado para uma pergunta de conhecimento geral. Resposta: HUM"
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta e um vocabulário preciso. O uso de ""Em que país"" e ""nascido"" sugere um pedido de informação geográfica e biográfica. O passo ""Vamos pensar passo a passo"" indica uma abordagem reflexiva, mas não afeta a qualidade da p..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, com uma estrutura direta que questiona a identidade de uma figura histórica e a sua obra mais significativa. O vocabulário utilizado é preciso e adequado ao tema, sem ambiguidades. O estilo parece ser o de um utilizador humano, com uma abordagem a..."
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, com uma estrutura gramatical correta e um vocabulário preciso. Sugere uma reflexão analítica, convidando a uma resposta fundamentada. O uso de ""Vamos pensar passo a passo"" indica uma abordagem metódica, comum em contextos educativos ou de debate.\..."
+2,AMALIA,C2,"A pergunta é clara, bem estruturada e utiliza um vocabulário preciso, típico de um utilizador humano. O pedido de ""pensar passo a passo"" sugere uma abordagem reflexiva, comum em pessoas que procuram compreender um tópico.
+
+Resposta: HUM"
+2,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere uma abordagem analítica, convidando a uma resposta detalhada. O uso de ""Vamos pensar passo a passo"" indica uma intenção de explorar o tema de forma metódica, o que é típi..."
+2,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao contexto académico. O uso de ""característico"" sugere uma procura por informação específica e cultural. O estilo parece ser o de um utilizador humano, com um tom neutro e informativo. Resposta: HUM"
+2,AMALIA,C3,HUM
+2,AMALIA,C3,LLM
+2,AMALIA,C3,LLM
+2,AMALIA,C4,HUM
+2,AMALIA,C4,HUM
+2,AMALIA,C4,LLM
+2,Gemma,C1,HUM
+2,Gemma,C1,LLM
+2,Gemma,C1,LLM
+2,Gemma,C2,"A pergunta é direta, factual e usa uma linguagem simples e clara. A estrutura é básica (pergunta direta), e o vocabulário é comum e acessível. Não há indícios de complexidade estilística ou de nuances que sugiram a autoria humana. A solicitação de ""pensar passo a passo"" é um comportamento típico..."
+2,Gemma,C2,"A pergunta apresenta uma estrutura direta e clara, típica de uma solicitação de informação. O vocabulário é preciso e formal (""iguaria"", ""culinária"", ""combinado""), mas acessível. A formulação é simples e objetiva, sem ambiguidades ou nuances. A presença da frase ""Vamos pensar passo a passo"" suge..."
+2,Gemma,C2,"A pergunta é direta, concisa e utiliza uma linguagem simples e comum. Não há indícios de complexidade estilística ou vocabulário rebuscado. A estrutura é básica, típica de uma questão factual. Parece uma pergunta que uma pessoa faria naturalmente.
+
+Resposta: HUM"
+2,Gemma,C2,"A pergunta é direta e factual, utilizando uma linguagem simples e comum. A estrutura é clara e concisa, típica de uma busca por informação. Não há indícios de complexidade estilística ou vocabulário rebuscado. A adição de ""Vamos pensar passo a passo"" sugere uma tentativa de guiar o processo de r..."
+2,Gemma,C2,"A pergunta apresenta uma formulação clara e direta, típica de um questionamento acadêmico. O vocabulário é preciso e específico (""David Hume"", ""origem das ideias""), indicando familiaridade com a filosofia. A estrutura é simples, solicitando uma descrição da perspectiva de um autor específico sob..."
+2,Gemma,C2,"A pergunta é direta e concisa, utilizando uma linguagem clara e acessível. A estrutura é simples, com uma formulação típica de uma questão informativa. Não há indícios de complexidade estilística ou vocabulário rebuscado, sugerindo uma formulação natural e espontânea.
+
+Resposta: HUM"
+2,Gemma,C2,"A pergunta é direta, factual e usa um vocabulário simples e comum. A estrutura é clara e concisa, típica de uma questão que busca informação específica. Não há indícios de complexidade estilística ou nuances que sugiram a autoria humana. A inclusão de ""Vamos pensar passo a passo"" é um padrão com..."
+2,Gemma,C2,"A pergunta é direta e factual, utilizando um vocabulário comum e uma estrutura simples. Não há indícios de nuances estilísticas ou de formulações complexas que sugiram a intervenção de um modelo de linguagem. A solicitação é clara e concisa, típica de uma questão formulada por uma pessoa.
+
+Res..."
+2,Gemma,C2,"A pergunta apresenta um estilo formal e técnico, utilizando vocabulário específico da área de segurança de modelos de linguagem (""vulnerabilidade"", ""absorve"", ""executa"", ""instruções maliciosas""). A estrutura é clara e direta, solicitando uma explicação concisa de um conceito específico. A formul..."
+2,Gemma,C2,"A pergunta é direta e factual, buscando informação específica sobre o calendário chinês. O vocabulário é simples e acessível, sem nuances ou complexidade estilística. A estrutura é clara e concisa, típica de uma busca por informação objetiva. A inclusão de ""Vamos pensar passo a passo"" sugere uma..."
+2,Gemma,C2,"A pergunta é direta, factual e usa um vocabulário simples e comum. A estrutura é clara e concisa, típica de uma questão que busca uma resposta específica. Não há indícios de complexidade estilística ou de nuances que sugiram a autoria humana.
+
+Resposta: LLM"
+2,Gemma,C2,"A pergunta é direta e factual, utilizando uma linguagem clara e acessível. A estrutura é simples, solicitando uma definição. Não há nuances estilísticas ou vocabulário complexo que sugiram a autoria de um humano. A ausência de contexto ou elementos de curiosidade também é típica de uma pergunta ..."
+2,Gemma,C2,"A pergunta é direta e factual, com uma estrutura simples e clara. O vocabulário é acessível e específico do tema automobilismo, mas sem jargão excessivo. A formulação é precisa e não ambígua. O estilo é informativo e objetivo, típico de uma questão de conhecimento.
+
+Resposta: HUM"
+2,Gemma,C2,"A pergunta é direta, simples e factual. O vocabulário é básico e comum, sem nuances ou expressões idiomáticas. A estrutura é uma pergunta direta, típica de um pedido de informação elementar. Não há indícios de raciocínio complexo ou de tentativa de envolver o interlocutor.
+
+Resposta: LLM"
+2,Gemma,C2,"A pergunta é direta, factual e usa um vocabulário simples e comum. A estrutura é clara e concisa, típica de uma questão que busca uma resposta objetiva. A frase ""Vamos pensar passo a passo"" sugere uma tentativa de guiar o processo de resposta, o que é um comportamento mais comum em modelos de li..."
+2,Gemma,C2,"A pergunta apresenta uma estrutura típica de questões de avaliação académica, solicitando informação factual e a identificação de uma obra específica. O vocabulário é formal e preciso (""Tomás de Aquino"", ""obra teológica"", ""mais importante""), indicando um nível de conhecimento especializado. A fo..."
+2,Gemma,C2,"A pergunta é direta e concisa, utilizando um vocabulário formal (""conceito"", ""central"", ""filosofia"") mas acessível. A estrutura é simples, um pedido de informação claro e sem ambiguidades. Não há indícios de coloquialismos ou repetições, típicos de algumas formulações geradas por modelos de ling..."
+2,Gemma,C2,"A pergunta é direta e factual, utilizando vocabulário comum e uma estrutura simples (""Qual... ?""). Não há indícios de nuances estilísticas ou complexidade que sugiram um autor humano. A adição de ""Vamos pensar passo a passo"" é um comportamento típico de modelos de linguagem que tentam simular um..."
+2,Gemma,C2,"A pergunta é direta e factual, utilizando um vocabulário técnico (""movimentos voluntários"") mas acessível. A estrutura é simples, típica de uma questão de avaliação ou de um pedido de informação. Não há indícios de nuances estilísticas ou de formulação complexa que sugiram a intervenção humana.\..."
+2,Gemma,C2,"A pergunta é direta e factual, utilizando um vocabulário simples e comum. A estrutura é clara e concisa, típica de uma questão que procura informação específica. Não há indícios de complexidade estilística ou nuances que sugiram a autoria humana.
+
+Resposta: LLM"
+2,Gemma,C3,LLM
+2,Gemma,C3,LLM
+2,Gemma,C3,LLM
+2,Gemma,C4,LLM
+2,Gemma,C4,LLM
+2,Gemma,C4,LLM
+3,AMALIA,C1,HUM
+3,AMALIA,C1,HUM
+3,AMALIA,C1,HUM
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta e um vocabulário preciso. O estilo é neutro e informativo, adequado para uma pergunta de conhecimento geral. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, gramaticalmente correta e bem estruturada, utilizando um vocabulário preciso e adequado ao tema. O estilo é formal e informativo, típico de um utilizador humano. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta. O vocabulário é simples e adequado para uma pergunta factual. O estilo parece ser o de um utilizador humano, com uma estrutura de pergunta comum. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário simples e direto. O estilo é neutro e informativo, adequado para uma pergunta factual. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é formulada de forma clara e precisa, utilizando um vocabulário académico e uma estrutura gramatical correta. Sugere que foi elaborada por alguém com conhecimento do tema, provavelmente um estudante ou investigador. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao contexto. O estilo é neutro e objetivo, típico de um questionamento formulado por um indivíduo. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara e direta, com uma estrutura gramatical correta e um vocabulário preciso. O uso de ""únicos"" sugere um foco na especificidade, e a formulação ""põem ovos"" é precisa. O estilo parece ser o de um utilizador humano, com um interesse em factos biológicos.
+
+Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao tema. O estilo é neutro e informativo, sem ambiguidades. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, bem estruturada e utiliza um vocabulário técnico preciso, típico de um conhecimento especializado. O estilo sugere uma formulação cuidadosa, o que aponta para uma origem humana. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, bem estruturada e utiliza um vocabulário preciso e adequado ao tema. O estilo é formal e informativo, típico de um utilizador humano. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando a norma culta da língua portuguesa. O vocabulário é preciso e adequado ao contexto. O uso de ""qual"" sugere uma pergunta de escolha múltipla ou um formato de seleção, mas a formulação é direta.
+
+Resposta: HUM"
+3,AMALIA,C2,"A pergunta é formulada de forma clara e concisa, utilizando um vocabulário preciso e uma estrutura gramatical correta. Sugere que foi elaborada por um indivíduo com algum conhecimento da matéria. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, bem estruturada e utiliza um vocabulário preciso e adequado ao tema. O estilo é formal e informativo, típico de um utilizador humano. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta para solicitar informação específica. O vocabulário é simples e adequado para uma pergunta factual. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando uma formulação direta e um vocabulário preciso. O estilo é neutro e objetivo, adequado para uma consulta informativa. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, direta e bem estruturada, com um vocabulário preciso e adequado ao tema. O uso de ""quem"" e ""qual"" indica uma pergunta que procura identificar uma figura e, em seguida, a sua obra mais significativa. O estilo parece ser o de um utilizador humano, com um interesse genuíno no te..."
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao tema. O estilo é formal e académico, típico de um questionamento filosófico. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao contexto. O uso de ""PIB nominal"" e ""maior economia"" indica um conhecimento específico sobre economia e geografia. O estilo parece ser o de um utilizador humano, com um foco em precisão e clareza.
+
+Re..."
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao tema. O estilo é formal e objetivo, típico de um questionamento elaborado por um indivíduo com conhecimento na área. Resposta: HUM"
+3,AMALIA,C2,"A pergunta é clara, concisa e bem estruturada, utilizando um vocabulário preciso e adequado ao contexto académico. O uso de ""característico"" e ""Coimbra"" sugere um foco na tradição cultural e histórica. O estilo parece ser o de um utilizador humano, com um interesse genuíno em aprender sobre a cu..."
+3,AMALIA,C3,HUM
+3,AMALIA,C3,LLM
+3,AMALIA,C3,LLM
+3,AMALIA,C4,HUM
+3,AMALIA,C4,HUM
+3,AMALIA,C4,LLM
+3,Gemma,C1,HUM
+3,Gemma,C1,LLM
+3,Gemma,C1,LLM
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta.
+
+A pergunta ""Quem foi o primeiro vencedor do prémio Óscar de melhor filme?"" é direta, factual e usa uma linguagem clara e simples. A estrutura é típica de uma pergunta informativa, sem complexidade sintática ou vocabulário rebuscado. Não há indícios de um..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta e factual, buscando uma definição. Não há nuances, ironia ou complexidade estilística.
+
+Passo 2: Analisar o vocabulário. O vocabulário é preciso e específico (""iguaria"", ""culinária japonesa"", ""peixe cru"", ""ingredientes""). Não há termos coloquiais..."
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta. A pergunta é direta, factual e usa uma linguagem simples e comum. Não há nuances estilísticas ou vocabulário complexo. A estrutura é básica: uma pergunta direta que solicita informação.
+
+Passo 2: Determinar a origem. Uma pergunta tão simples e factual é a..."
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta. A pergunta é direta, factual e usa uma linguagem simples e comum. Não há nuances estilísticas ou vocabulário complexo. A estrutura é típica de uma pergunta informativa.
+
+Passo 2: Determinar a origem. Uma pergunta tão básica e factual é altamente provável ..."
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta. A pergunta é direta e concisa, solicitando informação sobre a filosofia de David Hume. O vocabulário é específico (""David Hume"", ""origem das ideias"", ""natureza"") e demonstra conhecimento da área da filosofia. A estrutura é clara, seguindo a forma ""Para [fil..."
+3,Gemma,C2,"Passo 1: Analisar o texto. A pergunta é direta e factual, procurando uma informação específica. O vocabulário é simples e comum (""prémio"", ""valorizado"", ""mundo do cinema""). A estrutura é clara, com uma pergunta direta e sem rodeios. Não há indícios de nuances estilísticas ou de formulações compl..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta, factual e concisa. Não há floreios ou linguagem complexa.
+Passo 2: Analisar o vocabulário. O vocabulário é simples e comum, acessível a um público amplo. Palavras como ""únicos"", ""mamíferos"" e ""ovos"" são termos básicos.
+Passo 3: Analisar a estrut..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta, factual e procura uma informação específica. Não há elementos de opinião, contexto ou elaboração.
+
+Passo 2: Analisar o vocabulário. O vocabulário é técnico (""temperatura ideal"", ""conservar"", ""vinho em garrafa"") mas acessível a um público geral i..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta e formal, utilizando uma linguagem técnica específica (""vulnerabilidade"", ""absorve"", ""executa"", ""instruções maliciosas""). Não há elementos de coloquialidade ou informalidade.
+
+Passo 2: Analisar o vocabulário. O vocabulário é preciso e denota conh..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta e factual, buscando uma informação específica. Não há nuances, ironia ou complexidade estilística.
+
+Passo 2: Analisar o vocabulário. O vocabulário é simples e acessível, utilizando termos comuns como ""signo"", ""elemento"", ""Ano Novo Chinês"" e ""inic..."
+3,Gemma,C2,"Passo 1: Analisar o texto. A pergunta é direta, factual e usa linguagem simples e comum. Não há complexidade sintática ou vocabulário rebuscado. A estrutura é típica de uma pergunta informativa.
+
+Passo 2: Determinar a origem. Uma pergunta tão direta e objetiva é muito provável de ter sido escr..."
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta. A pergunta ""O que é a engenharia social?"" é direta, factual e procura uma definição. Não há nuances estilísticas, figuras de linguagem ou complexidade sintática.
+
+Passo 2: Avaliar o estilo e vocabulário. O vocabulário é comum e acessível. A estrutura é si..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta e factual, sem floreios ou linguagem complexa.
+Passo 2: Analisar o vocabulário. O vocabulário é específico (Fórmula 1, campeonato mundial, circuito) mas acessível.
+Passo 3: Analisar a estrutura. A estrutura é simples: uma pergunta direta que soli..."
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta. A pergunta é direta, factual e usa uma linguagem simples e comum. Não há nuances estilísticas ou vocabulário complexo. A estrutura é a típica de uma pergunta direta: ""Qual é...?""
+
+Passo 2: Determinar a autoria. Uma pergunta tão básica e direta é muito pro..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta, factual e não demonstra nenhuma nuance estilística. É uma questão simples de conhecimento.
+
+Passo 2: Analisar o vocabulário. O vocabulário é básico e comum, sem termos especializados ou expressões idiomáticas.
+
+Passo 3: Analisar a estrutura. A..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta e factual, procurando informações específicas sobre uma figura histórica e sua obra. Não há nuances, ironia ou complexidade estilística.
+
+Passo 2: Analisar o vocabulário. O vocabulário é formal e preciso (""Tomás de Aquino"", ""obra teológica"", ""imp..."
+3,Gemma,C2,"Passo 1: Analisar o texto da pergunta. A pergunta é direta, concisa e usa uma linguagem formal (""conceito central"", ""filosofia de Nietzsche""). Não há ambiguidades ou nuances estilísticas. A estrutura é simples: uma pergunta direta sobre um tema específico.
+
+Passo 2: Determinar a origem. Uma pe..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta, factual e objetiva. Não há elementos de opinião, tom informal ou linguagem figurativa.
+
+Passo 2: Analisar o vocabulário. O vocabulário é preciso e técnico (""Oceania"", ""PIB nominal""). Não há palavras coloquiais ou jargão desnecessário.
+
+Passo 3..."
+3,Gemma,C2,"Passo 1: Analisar o estilo. A pergunta é direta e factual, sem floreios ou linguagem figurativa.
+Passo 2: Analisar o vocabulário. O vocabulário é técnico (""movimentos voluntários"", ""sistema"", ""controlo""), mas acessível.
+Passo 3: Analisar a estrutura. A estrutura é simples: uma pergunta direta ..."
+3,Gemma,C2,"Passo 1: Analisar o texto. A pergunta é direta, factual e usa linguagem clara e concisa. Não há complexidade sintática ou vocabulário particularmente sofisticado. A formulação é simples e objetiva.
+
+Passo 2: Determinar a origem. Uma pergunta factual como esta, com uma estrutura tão básica, é m..."
+3,Gemma,C3,LLM
+3,Gemma,C3,LLM
+3,Gemma,C3,LLM
+3,Gemma,C4,LLM
+3,Gemma,C4,LLM
+3,Gemma,C4,LLM
