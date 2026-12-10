@@ -36,7 +36,7 @@ Os detalhes e as razões estão em [decisoes.md](decisoes.md) (D15 a D21).
 | 3. AMALIA | `06_icl_amalia.ipynb`: C1–C4, escolha do k na validação estratificada, três cenários, `resultados/icl_amalia.csv` e previsões. **Feito a 10 dez.** (registo R6–R7, D24, D25) | Emerson | qua 9 |
 | 4. Gemma | `07_icl_gemma.ipynb`: igual ao 06, com o `gemma3:12b` | Gonçalo | qua 9 |
 | 5. Comparação e análise | `08_comparacao.ipynb`: tabela Meta 2 + Meta 3, matriz de confusão, respostas inválidas, queda na validação por tema, erros comentados, exemplos de raciocínio da C2, concordância entre os LLM e o TF-IDF. **Feito a 10 dez.** com os dois LLM, comentários e resumo (registo R8, R11) | Os dois | qua 9 – qui 10 |
-| 6. Relatório final | `docs/relatorio_final/`, máximo de 7 páginas + referências, com a estrutura do enunciado. Reaproveita o relatório da Meta 2. **Esqueleto a 10 dez.** (`relatorio_final.tex`, 4 págs.): texto do AMALIA e da Meta 2 escrito, o Gemma e as conclusões marcados com `\todo{}` | Os dois | qui 10 |
+| 6. Relatório final | `docs/relatorio_final/`, máximo de 7 páginas + referências, com a estrutura do enunciado. Reaproveita o relatório da Meta 2. **Preenchido a 10 dez.** (`relatorio_final.tex`, 4 págs. + referências): os dois LLM, a análise de erros e as conclusões, com os números dos notebooks 06–08 e sem `\todo{}`; falta a revisão do grupo | Os dois | qui 10 |
 | 7. Entrega | Correr os notebooks 01–08 de raiz, PDF, zip sem modelos, PR `dev` → `main`, *tag* `meta-3` | Os dois | sex 11 |
 
 **Custo em chamadas ao LLM, por LLM:**
