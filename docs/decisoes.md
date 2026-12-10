@@ -402,7 +402,7 @@ Lidas do ficheiro, as partições são as mesmas em qualquer máquina, e neste p
 
 **Decisão:** os TSV de treino e teste passam para a versão atualizada dos docentes. O `particoes.json` é gerado outra vez pelo `01_dados`, e os notebooks 01 a 08 voltam a correr com os dados novos. As configurações saem outra vez da validação estratificada, como antes.
 
-**Porquê:** os resultados até aqui usavam uma versão antiga dos dados. O treino passa de 342 para 362 perguntas (360 sem a repetida), com 108 perguntas novas e 88 que saem. O teste passa de 86 para 91, e só 20 se mantêm. Entra um tema novo, Geografia do Brasil (16 perguntas no treino e 4 no teste). O `particoes.json` guardava os números das linhas do TSV antigo, por isso deixou de servir.
+**Porquê:** os resultados até aqui usavam uma versão antiga dos dados. O treino passa de 342 para 362 perguntas (360 sem a repetida), com 94 perguntas novas e 74 que saem (267 ficam iguais). O teste passa de 86 para 91, e só 22 se mantêm. Entra um tema novo, Geografia do Brasil (16 perguntas no treino e 4 no teste). O `particoes.json` guardava os números das linhas do TSV antigo, por isso deixou de servir.
 
 **Consequências:** mudam os modelos escolhidos na Meta 2. No TF-IDF, a regressão logística passa a usar só caracteres (`C = 100`) e ganha ao LinearSVC por 0,648 contra 0,646. Nos *embeddings*, ganha o MiniLM-L6 (ver D27). O relatório da Meta 2 já entregue não muda; o relatório final usa os números dos dados novos e diz porque não coincidem.
 

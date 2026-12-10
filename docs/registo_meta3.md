@@ -39,6 +39,7 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 25. **Na C2, os dois LLM descrevem as perguntas da mesma maneira, conclua o que concluir.** O AMALIA usa "clara" e "estruturada" (85–100% das respostas), o Gemma "direta", "factual" e "simples" (89–100%), sejam as conclusões HUM ou LLM. O AMALIA liga essas descrições a HUM. O Gemma usa-as para justificar as duas classes. O raciocínio justifica uma decisão que não decorre da análise (R11).
 26. **Nos LLM, a queda para a validação por tema não é sistemática.** Os supervisionados caem todos 0,04–0,07 da estratificada para a validação por tema. No ICL, duas configurações caem como eles, a C4 do AMALIA (0,05) e a C3 do Gemma (0,04), e duas sobem, a C3 do AMALIA e a C4 do Gemma. Tudo dentro do desvio. Não se pode dizer que os exemplos mudam pouco as respostas: na C3 do AMALIA com k = 16, a fração de HUM vai de 15% a 93% conforme a partição (R12). O Gemma C4 por tema (0,57) fica ao nível da Meta 2 (R11).
 27. **Os LLM concordam mais entre si do que com o TF-IDF, mas pouco.** O kappa entre os dois LLM na mesma configuração é de 0,34 na C1 e 0,37 na C3 (com os mesmos exemplos), mas só 0,01 na C2 e 0,19 na C4. Com o TF-IDF, o kappa não passa de 0,20. No teste, os três melhores modelos erram juntos só 6 das 86 perguntas. O Gemma acerta perguntas LLM curtas e factuais que o TF-IDF e o AMALIA erram, mas toma 23 perguntas HUM por LLM (R11).
+28. **Os vizinhos da C4 dependem da máquina, e o limite do empate tem de cair entre os casos que decidem.** Os *embeddings* variam até 3,6e-7 entre o Windows e o macOS, e a ordem em que se calculam também muda os valores. Um empate verdadeiro (1,8e-7 a 2,4e-7) tem de contar como empate; uma ordem real (0,95e-6 a 1,31e-6) não. A tolerância de 1e-6 ficava em cima do segundo caso, por isso passou a 5e-7 (D28, R14, R15). Lição: guardar as respostas e verificar fora do Colab é o que apanha estes problemas, tal como nas partições (achado 12).
 
 ## Entradas
 
@@ -425,8 +426,8 @@ F1 macro nos três cenários:
 **Como:**
 
 - Comparação das duas versões (pandas):
-  - treino de 342 para 362 linhas: 252 iguais, 90 saem e 110 entram;
-  - teste de 86 para 91: só 20 perguntas se mantêm;
+  - treino de 342 para 362 linhas, comparando pelo texto da pergunta: 267 iguais, 74 saem e 94 entram (corrigido na revisão do #41; os números antes escritos aqui estavam errados);
+  - teste de 86 para 91: só 22 perguntas se mantêm;
   - colunas iguais e cerca de 50% de HUM nos dois conjuntos;
   - tema novo, Geografia do Brasil: 16 perguntas no treino e 4 no teste, cada uma com um código de autor diferente;
   - a pergunta repetida é a mesma ("Em que ano foi fundada a Universidade de Coimbra?", HUM num grupo e LLM noutro) e continua a ser removida, por isso o treino fica com 360;
@@ -497,6 +498,31 @@ A negrito, o melhor de cada família pela estratificada. A entrada só com a per
 - **Mudam dois pormenores:** a C4 escolhe k = 8 e quase não cai na validação por tema (0,56 para 0,55, antes 0,54 para 0,48); a C3 com 16 exemplos passa a puxar para LLM (33% de HUM, antes 52%).
 
 **Consequências:** o 07 (Gemma) usa os mesmos vizinhos, por isso a regra nova também serve as respostas que o Gonçalo pedir no Colab. Falta o 07, depois o 08 e o relatório.
+
+### R15. Tolerância do empate: verificação no Windows da proposta de 5e-7 (10 dez. 2026)
+
+**O quê:** no #41, o Gonçalo mostrou que, com a tolerância de 1e-6, o 07 pede 1 resposta no macOS (albufeira, C4 com k = 16, por tema). A diferença entre o 16.º e o 17.º vizinho fica entre 0,95e-6 e 1,13e-6 no macOS, mesmo em cima do limite. Propôs 5e-7. Aqui verifica-se a proposta no Windows.
+
+**Como:** os *embeddings* foram calculados pela ordem do notebook (treino sem a primeira pergunta, depois a primeira, depois o teste), porque a ordem muda os valores. Para cada pergunta das partições das duas validações e do teste, compararam-se os 16 vizinhos com 1e-6, com 5e-7 e sem regra de empate.
+
+**Resultados (diferenças mais pequenas entre vizinhos consecutivos, até ao 17.º):**
+
+| Pergunta | Windows | macOS (Gonçalo) |
+| --- | --- | --- |
+| DPF | 2,4e-7 | 1,8e-7 |
+| pirâmides | 6,6e-7 | 3,0e-7 |
+| Medusa | 8,1e-7 | 1,04e-6 |
+| albufeira | 1,31e-6 | 0,95e-6 a 1,13e-6 |
+
+- No Windows, 1e-6 e 5e-7 dão os mesmos vizinhos, pela mesma ordem, em todas as partições. A regra só muda o *prompt* do DPF, que as duas tratam como empate.
+- Nas pirâmides e na Medusa, a ordem do treino coincide com a ordem por semelhança, por isso contar ou não como empate não muda nada.
+
+**Achados:**
+
+- **A variação entre máquinas chega a 3,6e-7** (pirâmides), mais do que se pensava.
+- **Só dois casos decidem o limite:** o DPF precisa de empate (no máximo 2,4e-7) e a albufeira não pode ter empate (no mínimo 0,95e-6). O 5e-7 fica entre os dois, com folga dos dois lados.
+
+**Consequências:** a tolerância passa a 5e-7 (o Gonçalo muda o `src/icl.py` e a D28 no ramo do Gemma). O 06 não muda no Windows.
 
 ### Problemas de execução no Colab (9 dez. 2026)
 
