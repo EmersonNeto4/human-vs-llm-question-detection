@@ -136,9 +136,11 @@ def _embeddings(textos):
 
 
 # Semelhanças que diferem menos do que isto contam como empate. Entre máquinas,
-# os vetores diferem no arredondamento (cerca de 1e-7), e isso bastava para
-# trocar a ordem de dois vizinhos quase empatados: o prompt mudava.
-TOLERANCIA_EMPATE = 1e-6
+# os vetores diferem no arredondamento (até cerca de 4e-7 nas semelhanças), e
+# isso bastava para trocar a ordem de dois vizinhos quase empatados: o prompt
+# mudava. O valor fica entre o maior empate que tem de contar como tal (2,4e-7)
+# e a menor diferença que não pode contar (0,95e-6).
+TOLERANCIA_EMPATE = 5e-7
 
 
 def _ordenar(semelhancas):

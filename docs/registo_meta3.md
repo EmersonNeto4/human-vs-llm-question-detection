@@ -40,6 +40,7 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 26. **Nos LLM, a queda para a validação por tema não é sistemática.** Os supervisionados caem todos 0,04–0,07 da estratificada para a validação por tema. No ICL, duas configurações caem como eles, a C4 do AMALIA (0,05) e a C3 do Gemma (0,04), e duas sobem, a C3 do AMALIA e a C4 do Gemma. Tudo dentro do desvio. Não se pode dizer que os exemplos mudam pouco as respostas: na C3 do AMALIA com k = 16, a fração de HUM vai de 15% a 93% conforme a partição (R12). O Gemma C4 por tema (0,57) fica ao nível da Meta 2 (R11).
 27. **Os LLM concordam mais entre si do que com o TF-IDF, mas pouco.** O kappa entre os dois LLM na mesma configuração é de 0,34 na C1 e 0,37 na C3 (com os mesmos exemplos), mas só 0,01 na C2 e 0,19 na C4. Com o TF-IDF, o kappa não passa de 0,20. No teste, os três melhores modelos erram juntos só 6 das 86 perguntas. O Gemma acerta perguntas LLM curtas e factuais que o TF-IDF e o AMALIA erram, mas toma 23 perguntas HUM por LLM (R11).
 28. **Os vizinhos da C4 dependem da máquina, e o limite do empate tem de cair entre os casos que decidem.** Os *embeddings* variam até 3,6e-7 entre o Windows e o macOS, e a ordem em que se calculam também muda os valores. Um empate verdadeiro (1,8e-7 a 2,4e-7) tem de contar como empate; uma ordem real (0,95e-6 a 1,31e-6) não. A tolerância de 1e-6 ficava em cima do segundo caso, por isso passou a 5e-7 (D28, R14, R15). Lição: guardar as respostas e verificar fora do Colab é o que apanha estes problemas, tal como nas partições (achado 12).
+29. **Com os dados novos, o Gemma mantém as conclusões, mas a C4 já não aguenta os temas novos.** F1 macro (estratificada / por tema / teste): C1 0,48 / 0,48 / 0,46; C2 0,55 / 0,55 / 0,48; C3 (k = 4) 0,51 / 0,53 / 0,50; C4 (k = 16) 0,57 / 0,52 / 0,55. A C4 continua a melhor na validação, a C2 continua a melhorar a C1 e, com exemplos, o Gemma continua a preferir LLM (HUM em 27–47% das respostas). Mudam os k (C3 de 16 para 4, C4 de 4 para 16). A C4 cai de 0,57 para 0,52 na validação por tema, e o teste (0,55) deixa de contradizer a validação: corrige o achado 21 e a parte do Gemma no achado 26. Na C4, o Gemma e o AMALIA ficam ao mesmo nível (AMALIA 0,56 / 0,55 / 0,57) (R16).
 
 ## Entradas
 
@@ -523,6 +524,55 @@ A negrito, o melhor de cada família pela estratificada. A entrada só com a per
 - **Só dois casos decidem o limite:** o DPF precisa de empate (no máximo 2,4e-7) e a albufeira não pode ter empate (no mínimo 0,95e-6). O 5e-7 fica entre os dois, com folga dos dois lados.
 
 **Consequências:** a tolerância passa a 5e-7 (o Gonçalo muda o `src/icl.py` e a D28 no ramo do Gemma). O 06 não muda no Windows.
+
+### R16. Notebook 07 (Gemma) com os dados atualizados: Colab, tolerância do empate e verificação (10 dez. 2026)
+
+**O quê:** voltar a correr o 07 no Colab com os dados e as partições novas (R13), confirmar no macOS que o notebook corre só com as respostas guardadas, e atualizar os textos do 07.
+
+**Porquê:** os resultados do Gemma no repositório eram dos dados antigos. O #41 só entra na `dev` com as respostas novas dos dois LLM.
+
+**Como:**
+
+- **Drive** (`pln-projeto/`, pelo conector): as versões novas de `data/`, `src/` (do `61cc1b1`, ainda sem a regra do empate da D28), `resultados/` (referência e Meta 2) e do 07. O `gemma.jsonl` antigo ficou, para aproveitar as respostas da C1 e da C2 das perguntas que não mudaram.
+- **Colab:** a quota de GPU da primeira conta tinha acabado, por isso o 07 correu noutra conta do Gonçalo, com a pasta do Drive partilhada. Correu com GPU T4 e *Run all* numa cópia do notebook; a cópia partilhada não deixava usar o *Run all*. Acabou às 19h07 (UTC) e pediu 3 138 respostas novas (o `gemma.jsonl` passou de 3 740 para 6 878 linhas).
+- **macOS:** o 07 correu numa cópia limpa do `a8dc37d` com a cache do Colab e com um LLM que dá erro se for chamado. Uma versão do `perguntar` registava as chaves usadas.
+
+**Problema: faltava uma resposta.** Com a tolerância de 1e-6, o macOS pedia 1 resposta em 3 873. Era a C4 com k = 16, validação por tema, pergunta "Qual é a maior albufeira de Portugal em área de espelho de água?". O 16.º e o 17.º vizinho dela diferem 0,95e-6 a 1,13e-6, conforme a ordem em que se calculam os *embeddings*, e a regra de empate tratou-os como empatados: o 17.º entrou no lugar do 16.º. A chave em falta é exatamente a dessa troca. O Colab usou a ordem por semelhança.
+
+**Correção (D28, revista; R15):** tolerância de 5e-7. Fica entre o maior empate que tem de contar como tal (DPF, até 2,4e-7) e a menor diferença que não pode contar (albufeira, a partir de 0,95e-6).
+
+**Cache:** o `gemma.jsonl` fica só com as **3 964** entradas que o 07 usa. As restantes 2 914 eram dos dados antigos, e o `icl.ler_respostas` lê o ficheiro inteiro. As antigas estão no histórico do git.
+
+**Verificação:** numa cópia limpa do ramo `meta-3-gemma-dados-novos`, com a tolerância a 5e-7 e o LLM bloqueado, os notebooks 01 a 08 correm por ordem sem erros.
+
+- **O 06 e o 07 não pedem nenhuma resposta.** O `icl_amalia.csv`, o `icl_gemma.csv` e os dois ficheiros de previsões ficam iguais aos do repositório. Os do Gemma ficam iguais aos que o Colab escreveu.
+- Os ficheiros que mudam são os esperados:
+  - o `modelo_b.csv` e o `modelo_b_comparacao.csv`: um número do MiniLM-L6 com regressão logística na estratificada (0,5913 no macOS, 0,5885 no Windows; R13);
+  - a `tabela_final_meta3.csv`: ainda é a dos dados antigos e é atualizada com o 08.
+
+**Resultados (F1 macro: estratificada / por tema / teste):**
+
+| Configuração | Antes (dados antigos) | Agora |
+| --- | --- | --- |
+| C1 | 0,48 / 0,48 / 0,45 | 0,48 / 0,48 / 0,46 |
+| C2 | 0,52 / 0,52 / 0,52 | 0,55 / 0,55 / 0,48 |
+| C3 | 0,51 / 0,47 / 0,56 (k = 16) | 0,51 / 0,53 / 0,50 (k = 4) |
+| C4 | 0,55 / 0,57 / 0,47 (k = 4) | **0,57 / 0,52 / 0,55** (k = 16) |
+
+- **Escolha do k** (estratificada): C3 0,511 / 0,497 / 0,491 para k = 4 / 8 / 16 (desvios 0,06 / 0,03 / 0,02); C4 0,513 / 0,514 / 0,569 (desvio de 0,03 com k = 16).
+- **Respostas inválidas:** 0 em 3 964. Nenhuma resposta da C2 ficou cortada antes da linha `Resposta: …`.
+- **Fração de HUM** (todas as respostas): C1 e C2 67%, C3 47% / 39% / 27% (k = 4 / 8 / 16), C4 33% / 28% / 32%.
+- **Matriz da validação (360):** a C1 acerta 122 HUM e 58 LLM, a C2 134 e 70, a C3 101 e 88, e a C4 73 e 137. A C4 acerta mais perguntas (210).
+- **Teste (C4, a melhor na validação):** acerta 15 de 46 HUM e 38 de 45 LLM.
+- **C2 no treino:** 57% de respostas certas. "Direta" aparece em 100% das justificações e "factual" em 89% (conclusão HUM) e 100% (LLM). Na pergunta com `_x0093_…_x0094_`, o Gemma continua a concluir LLM por causa da marca.
+
+**Achados:**
+
+- **As conclusões do Gemma mantêm-se:** a C4 é a melhor na validação, a C2 melhora a C1, com exemplos o Gemma prefere LLM, e fica abaixo dos modelos supervisionados (TF-IDF + LinearSVC 0,65 / 0,62 / 0,68).
+- **Muda o k** (C3 de 16 para 4, C4 de 4 para 16), e **a C4 passa a cair na validação por tema** (0,57 para 0,52, com desvio 0,09; antes subia, 0,55 para 0,57). O teste deixa de contradizer a validação (0,55, antes 0,47). Corrige o achado 21 e a parte do Gemma no achado 26.
+- **Na C4, o Gemma e o AMALIA ficam ao mesmo nível:** 0,57 / 0,52 / 0,55 contra 0,56 / 0,55 / 0,57 (R14). Nas outras configurações o Gemma continua à frente (na C3, no teste, só por 0,01).
+
+**Consequências:** o PR do 07 vai para o `meta-3-dados-novos`. Falta o 08 (Emerson), a revisão dos achados 1–27 com os dados novos e o relatório.
 
 ### Problemas de execução no Colab (9 dez. 2026)
 
