@@ -42,7 +42,7 @@ from . import avaliacao, dados
 
 CONFIGURACOES = ["C1", "C2", "C3", "C4"]
 PASTA_CACHE = avaliacao.RESULTADOS / "icl"
-MODELO_EMBEDDINGS = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+MODELO_EMBEDDINGS = "sentence-transformers/all-MiniLM-L6-v2"
 
 # Temperatura 0: a mesma pergunta dá sempre a mesma resposta (descodificação gulosa).
 OPCOES = {"temperature": 0, "seed": dados.SEED, "num_ctx": 4096}
