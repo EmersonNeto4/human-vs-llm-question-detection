@@ -23,6 +23,9 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 11. **O *Chain-of-Thought* piora o AMALIA.** A C2 tem F1 0,36 contra 0,44 da C1: o raciocínio leva-o a concluir HUM quase sempre (R6).
 12. **Problema de método: o `GroupKFold` muda com a versão do scikit-learn.** Em empates de tamanho, os temas trocavam de partição no Colab. Corrigiu-se lendo as partições do `data/particoes.json` (D24, R6). Lição: guardar as partições e verificar a reprodução fora do Colab apanhou o erro.
 13. **A extração da etiqueta da C2 tem de exigir "Resposta: HUM|LLM" seguido.** A regra antiga aceitava a palavra "resposta" em qualquer frase ("para chegar à resposta, vejo se é HUM ou LLM"), e uma resposta cortada pelo limite de 400 *tokens* podia ganhar uma etiqueta em vez de contar como inválida. A proposta da revisão (linha a começar por "Resposta") deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "… típico de um utilizador humano. Resposta: HUM" na mesma linha. A regra adotada exige "Resposta" (ou "Resposta final") seguida logo da etiqueta e não muda nenhuma etiqueta do AMALIA (D25, R7). Para o Gemma, que escreve mais na C2, convém ver se há respostas cortadas.
+14. **O AMALIA sem exemplos parecidos e o TF-IDF erram em perguntas diferentes; com exemplos parecidos (C4), aproximam-se.** O kappa de Cohen entre o TF-IDF e o AMALIA C1–C3 é praticamente zero (−0,05 a 0,00). Na C4 é 0,20, e a C4 erra mais nas perguntas em que o TF-IDF erra (59% contra 39%). Uma explicação possível: a C4 usa as perguntas do treino mais parecidas, que são em parte a mesma informação que o TF-IDF aprende (R8).
+15. **Há perguntas LLM que ninguém reconhece.** No teste, 13 das 86 perguntas são erradas pelo TF-IDF e pela C4 ao mesmo tempo. Dez são perguntas LLM curtas e factuais ("Quem criou o Pac-Man?"), que não se distinguem de uma pergunta escrita por uma pessoa (R8). Para a análise de erros e a defesa: o limite da tarefa só com a pergunta.
+16. **As justificações da C2 do AMALIA são genéricas.** "Clara" e "estruturada" aparecem em 85–100% das respostas, concluam HUM ou LLM. O raciocínio não usa sinais que separem as classes, o que explica o 97% de HUM (R8).
 
 ## Entradas
 
@@ -218,6 +221,40 @@ Fração de HUM na C3 com k = 16, com a cache limpa: 52% (era 59% com as respost
 4. **A dúvida sobre o turno de sistema do Gemma** fica com o Gonçalo, para o notebook 07.
 
 **Consequências:** o `src/icl.py` passa a ter a regra nova, e o teste com o LLM falso continua a passar. O notebook 06 ganhou a secção "Resumo". O bloco 3 fica pronto para o PR (`Closes #30`).
+
+### R8. Notebook 08 (comparação), primeira versão só com o AMALIA (10 dez. 2026)
+
+**O quê:** o notebook `08_comparacao` junta a Meta 2 e a Meta 3. Tem sete secções: tabela geral, queda por tema, previsões e matrizes de confusão (com a pergunta "o AMALIA reconhece melhor as perguntas que gerou?"), respostas inválidas, concordância com o TF-IDF, erros comentados no teste e o raciocínio da C2.
+
+**Porquê:** o Gonçalo está a correr o notebook 07 (Gemma, cerca de 2,5 h). Para não ficar parado à espera, o 08 fica feito já. Um LLM entra quando existe o seu `resultados/icl_<llm>.csv`, por isso as linhas do Gemma aparecem sem mudar o código.
+
+**Como:**
+
+- O 08 não chama nenhum LLM. As previsões da validação (340 perguntas, 5 partições estratificadas) refazem-se a partir da cache, com o mesmo `ClassificadorICL`.
+- O TF-IDF volta a ser treinado com as mesmas peças do 05.
+- O teste lê as previsões guardadas por cada notebook.
+- Corrido neste portátil, sem GPU nem Ollama, do início ao fim, sem erros.
+- **Nomes que o 07 tem de usar:** cache `gemma`, `icl_gemma.csv` e `previsoes_icl_gemma.csv`, com a coluna `llm` a começar por "Gemma" e as colunas das previsões "Gemma C1" a "Gemma C4", como no 06.
+
+**Resultados (só AMALIA):**
+
+- **Os números batem com o 06:** a C4 acerta 111 HUM e 73 LLM na validação. O TF-IDF + LinearSVC acerta 117 HUM e 104 LLM, como na Meta 2.
+- **O controlo da queda por tema funciona.** Na C1 a queda é 0,000 e na C2 0,001. Sem exemplos no *prompt*, cada pergunta recebe a mesma resposta nos dois cenários. A C4 cai 0,05, perto dos modelos supervisionados (0,04–0,07). A C3 *sobe* 0,04 por tema, dentro do desvio entre partições (0,05–0,07).
+- **Concordância com o TF-IDF (kappa de Cohen, validação):**
+  - C1–C3: entre −0,05 e 0,00.
+  - C4: 0,20.
+  - Das 119 perguntas em que o TF-IDF erra, a C4 erra 59%. Nas outras erra 39%.
+  - Na C1–C3, a taxa de erro é a mesma nos dois grupos (47–52%).
+- **13 das 86 perguntas do teste ninguém acerta** (nem o TF-IDF, nem a C4). Dez são perguntas LLM curtas e factuais classificadas como HUM, como "Quem criou o Pac-Man?" ou "Em que cidade se realizam os Jogos Olímpicos de 2028?". Três são perguntas HUM classificadas como LLM.
+- **No teste, a C4 acerta 12 perguntas que o TF-IDF erra**, e o TF-IDF acerta 20 que a C4 erra. Destas 20, 14 são LLM classificadas como HUM.
+- **As justificações da C2 não distinguem as classes.** "Clara" aparece em 99% das que concluem HUM e em 85% das que concluem LLM; "estruturada", em 97% e 100%. "Humano" aparece em 49% e 31%.
+- **Recall de LLM do AMALIA** (o AMALIA gerou todas as perguntas LLM): 0,22 na C1, 0,03 na C2, 0,52 na C3 e 0,44 na C4. Só se conclui alguma coisa ao lado do Gemma.
+
+**Consequências:**
+
+- Quando chegarem os resultados do Gemma, corre-se o 08 de novo e escrevem-se os comentários de cada secção e o resumo.
+- Os achados 14 a 16 entram no topo deste registo.
+- A tabela para o relatório fica em `resultados/tabela_final_meta3.csv`.
 
 ### Problemas de execução no Colab (9 dez. 2026)
 
