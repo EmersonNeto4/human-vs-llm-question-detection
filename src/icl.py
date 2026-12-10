@@ -90,7 +90,10 @@ def construir_mensagens(pergunta, config, exemplos=()):
     return mensagens
 
 
-_RESPOSTA_COT = re.compile(r"resposta[^\n]*?\b(HUM|LLM)\b", re.IGNORECASE)
+# "Resposta" (ou "Resposta final") seguida logo da etiqueta, só com pontuação
+# pelo meio: "Resposta: HUM", "**Resposta final:** LLM". Não aceita a palavra
+# "resposta" a meio de uma frase ("para chegar à resposta, vejo se é HUM ou LLM").
+_RESPOSTA_COT = re.compile(r"\bresposta(?:\s+final)?\W{0,5}(HUM|LLM)\b", re.IGNORECASE)
 _ETIQUETA = re.compile(r"\b(HUM|LLM)\b", re.IGNORECASE)
 
 
@@ -98,7 +101,8 @@ def extrair(resposta, config):
     """Etiqueta HUM/LLM dada pelo LLM, ou None se a resposta for inválida.
 
     Na C2 o raciocínio pode falar das duas classes, por isso conta só a última
-    linha "Resposta: ...". Nas outras usa-se a primeira etiqueta da resposta.
+    ocorrência de "Resposta: HUM|LLM". Uma resposta cortada antes dessa linha é
+    inválida. Nas outras configurações usa-se a primeira etiqueta da resposta.
     """
     if config == "C2":
         encontradas = _RESPOSTA_COT.findall(resposta)

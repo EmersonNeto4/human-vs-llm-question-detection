@@ -387,3 +387,13 @@ Os exemplos vão como turnos `user`/`assistant` (Ficha 8, Ex. 1.2), e as instru�
 Lidas do ficheiro, as partições são as mesmas em qualquer máquina, e neste portátil são exatamente as que o scikit-learn 1.9.1 calcula. As da Meta 2 não mudam. As estratificadas não tinham o problema, mas passam a ler-se do ficheiro pela mesma razão.
 
 **Evidência:** [registo_meta3.md](registo_meta3.md), R6.
+
+---
+
+## D25. Extração da etiqueta na C2: "Resposta" seguida logo da etiqueta (10 dez. 2026)
+
+**Decisão:** na C2, a etiqueta é a da última ocorrência de "Resposta" (ou "Resposta final") seguida logo de `HUM` ou `LLM`, só com pontuação pelo meio (`\bresposta(?:\s+final)?\W{0,5}(HUM|LLM)\b`). Sem nenhuma ocorrência, a resposta é inválida.
+
+**Porquê:** a regra anterior aceitava a palavra "resposta" em qualquer frase, por isso uma resposta cortada pelo limite de 400 *tokens* antes da linha final podia ganhar uma etiqueta (ponto levantado pelo Gonçalo na revisão do PR #36). A alternativa proposta, exigir que a linha comece por "Resposta", deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "Resposta: HUM" no fim da mesma linha da análise.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R7. Nas respostas do AMALIA, a regra nova não muda nenhuma etiqueta. A chave da cache não depende da extração, por isso não foi preciso pedir nada de novo ao LLM.
