@@ -8,6 +8,8 @@ Diário de tudo o que se corre na Meta 3, por ordem. Cada entrada diz **o quê**
 
 ## Achados até agora (resumo vivo)
 
+> **Atenção (10 dez.):** os achados 1 a 27 foram obtidos com a versão antiga dos dados. Os dados foram atualizados (D26, R13) e os notebooks voltam a correr. Cada achado tem de ser confirmado ou corrigido com os resultados novos.
+
 Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafios) e para a defesa. Cada achado aponta para a entrada de onde vem.
 
 1. **Os LLM tratam tudo o que está no turno do utilizador como texto a avaliar.** O "Vamos pensar passo a passo." da C2, posto a seguir à pergunta, foi usado como indício de quem a escreveu: o Gemma via-o como sinal de LLM, o AMALIA como sinal de humano. Pôr a pergunta entre « » não chegou. Só se resolveu passando o pedido para o turno de sistema (R2–R4). É um exemplo concreto da sensibilidade dos LLM à forma do *prompt*.
@@ -413,6 +415,51 @@ F1 macro nos três cenários:
 3. **Pormenor, secção 6.** "Os erros dos LLM não dependem dos do TF-IDF" passou a "dependem pouco", com o maior caso: Gemma C2, 51% contra 43%.
 
 **Verificação:** o 08 corre do início ao fim no Windows. Os CSV de `resultados/` não mudam. No relatório, a frase "no ICL não há padrão" passa a ter a mesma redação.
+
+### R13. Conjunto de dados atualizado: partições novas e Meta 2 outra vez (10 dez. 2026)
+
+**O quê:** os TSV de treino e teste foram substituídos pela versão atualizada dos docentes. Gerou-se outra vez o `particoes.json` e voltaram a correr os notebooks 01 a 05 (Meta 2). Ramo `meta-3-dados-novos`.
+
+**Porquê:** os resultados até aqui usavam uma versão antiga dos dados (D26). O `particoes.json` guardava os números das linhas do TSV antigo: com os ficheiros novos, os notebooks falhavam ou usavam partições erradas.
+
+**Como:**
+
+- Comparação das duas versões (pandas):
+  - treino de 342 para 362 linhas: 252 iguais, 90 saem e 110 entram;
+  - teste de 86 para 91: só 20 perguntas se mantêm;
+  - colunas iguais e cerca de 50% de HUM nos dois conjuntos;
+  - tema novo, Geografia do Brasil: 16 perguntas no treino e 4 no teste, cada uma com um código de autor diferente;
+  - a pergunta repetida é a mesma ("Em que ano foi fundada a Universidade de Coimbra?", HUM num grupo e LLM noutro) e continua a ser removida, por isso o treino fica com 360;
+  - nenhuma pergunta aparece no treino e no teste.
+- `particoes.json` apagado e gerado outra vez pelo `01_dados`, no Windows (scikit-learn 1.9.1, ambiente do `requirements.txt`).
+- Notebooks 01 a 05 executados com o nbclient. Foi preciso corrigir o código em dois sítios:
+  - 04: o `assert` tinha o tamanho do teste escrito à mão (86); passou a usar `len(dados.carregar_teste())`;
+  - 05: a análise dos termos assumia que a regressão logística escolhida usava palavras + caracteres. Com os dados novos usa só caracteres, que não se leem, e a tabela de termos ficava vazia. A análise passou a treinar uma regressão logística com palavras + caracteres, com o mesmo `C`. Os dois temas de exemplo (eram Vinhos e Pintura, escritos à mão) passaram a ser os extremos calculados.
+- Todos os comentários dos notebooks 01 a 05 foram reescritos com os números novos.
+
+**Resultados (F1 macro: estratificada / por tema / teste):**
+
+| Modelo | Antes | Agora |
+| --- | --- | --- |
+| Classe maioritária | 0,34 / 0,34 / 0,34 | 0,34 / 0,34 / 0,34 |
+| TF-IDF + Regressão logística | 0,64 / 0,61 / 0,71 (palavras + caracteres, `C = 100`) | **0,65 / 0,61 / 0,68** (caracteres, `C = 100`) |
+| TF-IDF + LinearSVC | **0,65 / 0,58 / 0,71** (caracteres, `C = 10`) | 0,65 / 0,62 / 0,68 (caracteres, `C = 1`) |
+| *Embeddings* + Regressão logística | **0,60 / 0,56 / 0,58** (MiniLM-L12, `C = 100`) | 0,59 / 0,57 / 0,54 (MiniLM-L6, `C = 1`) |
+| *Embeddings* + LinearSVC | 0,60 / 0,56 / 0,59 (MiniLM-L12, `C = 10`) | **0,60 / 0,56 / 0,53** (MiniLM-L6, `C = 0,1`) |
+
+A negrito, o melhor de cada família pela estratificada. A entrada só com a pergunta continua a ser a melhor (0,63 contra 0,62 com a resposta).
+
+**Achados:**
+
+- **Os melhores modelos da Meta 2 mudam, mas as conclusões mantêm-se:** o TF-IDF ganha aos *embeddings* nos três cenários, os dois classificadores empatam e todos caem na validação por tema (agora 2 a 4 pontos no TF-IDF).
+- **A escolha dos *embeddings* é instável:** o MiniLM-L6 (inglês) ganha na estratificada, mas é o pior dos quatro no teste (0,53–0,54). O Serafim, último na estratificada, é o melhor no teste (0,60–0,62).
+- **Os dois TF-IDF dão a mesma matriz de confusão no teste** (31/15 e 14/31).
+
+**Consequências:**
+
+- A C4 passa a usar o MiniLM-L6 (D27, decisão do grupo). `src/icl.py` alterado.
+- O 06 (AMALIA) e o 07 (Gemma) voltam a correr no Colab com os dados e as partições novas. Na C1 e na C2, as respostas guardadas servem para as perguntas que não mudaram; na C3 e na C4, os exemplos mudam com as partições e as respostas têm de ser pedidas outra vez.
+- Depois: o 08 e o relatório final, com todos os números novos, e os achados 1 a 27 revistos.
 
 ### Problemas de execução no Colab (9 dez. 2026)
 

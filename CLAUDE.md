@@ -26,7 +26,7 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 
 ### Regras da Meta 3 (*in-context learning*)
 
-- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L12). Detalhes em `docs/decisoes.md`, D15–D25.
+- **Configurações:** C1 *zero-shot*, C2 *zero-shot* com *Chain-of-Thought*, C3 *few-shot* aleatório, C4 *few-shot* por semelhança (*embeddings* MiniLM-L6, D27). Detalhes em `docs/decisoes.md`, D15–D27. Os dados foram atualizados a 10 dez. e tudo voltou a correr (D26).
 - **O classificador ICL é um estimador do scikit-learn** (`src/icl.py`): o `fit` guarda os exemplos do treino da partição e o `predict` pergunta ao LLM. Avalia-se com o mesmo `avaliacao.avaliar`. **Os exemplos do *prompt* vêm só do treino da partição.**
 - **k ∈ {4, 8, 16}** na C3 e na C4, escolhido pela validação estratificada. O teste oficial só no fim de cada notebook de LLM, com as configurações fechadas.
 - **`ChatOllama` com `temperature=0` e `seed=42`.** As respostas ficam em `resultados/icl/<llm>.jsonl` e **entram no repositório**, para os notebooks correrem sem GPU.
