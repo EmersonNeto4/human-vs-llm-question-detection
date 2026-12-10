@@ -251,3 +251,99 @@ Vêm das fichas das aulas (ver `aulas.md`).
 - [x] **Stopwords:** comparar com e sem remoção. Hipótese: as palavras funcionais são sinal de estilo, por isso removê-las piora. → **Confirmado, ficam (D4).**
 - [x] **Classificadores extra no Modelo A:** `MultinomialNB` (Ficha 3, Exercício 2.2). → **Opcional, decide o Emerson (D8).**
 - [x] **Características por expressões regulares para a análise:** dígitos (25 HUM contra 9 LLM no treino), vírgulas (25 contra 14), palavra inicial ("O que": 11 LLM). → **Sim, só na análise (D9).**
+
+---
+
+## Meta 3: *in-context learning*
+
+Plano em [plano_meta3.md](plano_meta3.md). As regras da Meta 2 continuam: entrada só a pergunta (D1), três cenários (D2), treino sem a pergunta repetida (D3), teste nunca usado para escolher (D14).
+
+---
+
+## D15. LLM: AMALIA e Gemma 3 12B (8 dez. 2026)
+
+**Decisão:** `teex/amalia:q4_K_M` e `gemma3:12b`, os dois pelo Ollama.
+
+**Porquê:**
+
+- O AMALIA é obrigatório pelo enunciado. Foi também o LLM que gerou as perguntas `LLM` na Meta 1.
+- O Gemma 3 12B é aberto, tem menos de 21B parâmetros e é multilingue, com bom português. Quantizado em q4 cabe numa GPU T4.
+- A comparação fica entre um modelo treinado para português europeu (o AMALIA, baseado no EuroLLM, segundo a teórica de Riscos dos LLMs) e um modelo multilingue geral de dimensão parecida.
+
+**Alternativas consideradas:** Qwen3 8B (é preciso desligar o modo de raciocínio) e Llama 3.1 8B (mais fraco em português europeu). O Gervásio 7B (PT-PT) aparece nas teóricas, mas o Gemma é mais fácil de correr pelo Ollama.
+
+---
+
+## D16. Os LLM correm no Google Colab com GPU T4 (8 dez. 2026)
+
+**Decisão:** os notebooks de ICL correm no Colab (T4), com o Ollama instalado lá, como na Ficha 8.
+
+**Porquê:** o portátil do Emerson não tem GPU dedicada (i7-1355U, 16 GB). Um modelo de 9–12B em CPU levaria várias horas por configuração. A Ficha 8 já traz os comandos para instalar o Ollama no Colab.
+
+**Consequência:** as respostas têm de sobreviver às quedas da sessão. Ver D21.
+
+---
+
+## D17. Configurações de ICL: C1 a C4 (8 dez. 2026)
+
+**Decisão:**
+
+| | Configuração | Exemplos no *prompt* |
+| --- | --- | --- |
+| C1 | *Zero-shot*: turno de sistema com a tarefa e as classes | nenhum |
+| C2 | *Zero-shot* com *Chain-of-Thought*: o modelo raciocina e termina com a etiqueta | nenhum |
+| C3 | *Few-shot* aleatório | k equilibrados HUM/LLM, sorteados com `random_state=42`, os mesmos para toda a partição |
+| C4 | *Few-shot* por semelhança | os k exemplos do treino mais parecidos com a pergunta (cosseno entre *embeddings* `paraphrase-multilingual-MiniLM-L12-v2`, o modelo escolhido na Meta 2) |
+
+Os exemplos vão como turnos `user`/`assistant` (Ficha 8, Ex. 1.2), e as instruções como turno de sistema com frases curtas e afirmativas (Ficha 8, Ex. 1.3).
+
+**Porquê:** todas vêm do material das aulas: teórica de LLMs ("Engenharia de *Prompts*": *zero-shot*, *few-shot*, CoT, *zero-shot* CoT), Ficha 8 e Ficha 5 (recuperação por *embeddings*). A C4 liga a Meta 2 à Meta 3. A validação por tema mostra se os exemplos parecidos ajudam por causa do estilo ou só porque são do mesmo tema.
+
+**Não entra:** *self-consistency* (C2 repetida várias vezes com temperatura acima de 0, mais voto maioritário). Também está na teórica de LLMs, mas custa cerca de 5 vezes a C2 e o prazo é curto. Decidido a 8 dez. pelo Emerson, com base no material das aulas.
+
+---
+
+## D18. Protocolo: o classificador ICL é um estimador do scikit-learn (8 dez. 2026)
+
+**Decisão:**
+
+- `src/icl.py` define um estimador. O `fit(X, y)` guarda os exemplos do treino da partição (e, na C4, os seus *embeddings*). O `predict(X)` constrói o *prompt* e pergunta ao LLM.
+- Avalia-se com o `avaliacao.avaliar` e as partições do `src.dados`, sem mudanças. Os exemplos vêm sempre do treino da partição: na validação por tema nunca são do tema avaliado.
+- **k ∈ {4, 8, 16}** na C3 e na C4 é um hiperparâmetro, escolhido pela maior F1 macro **na validação estratificada**, como o `C` na Meta 2 (D11, D13). A validação por tema e o teste correm só com o k escolhido.
+- O teste oficial calcula-se no fim de cada notebook de LLM, uma vez por configuração, e nunca serve para escolher (D14).
+
+**Porquê:** com o mesmo protocolo, as tabelas da Meta 2 e da Meta 3 comparam-se linha a linha. O ICL não treina pesos, mas os exemplos do *prompt* fazem o papel do treino. Tirá-los só do treino da partição evita fuga de informação.
+
+---
+
+## D19. Chamada ao LLM: `ChatOllama`, temperatura 0, `seed=42` (8 dez. 2026)
+
+**Decisão:**
+
+- Usa-se o `ChatOllama` do `langchain-ollama` (a biblioteca das Fichas 1 e 8), com `temperature=0`, `seed=42` e `num_ctx=4096`.
+- Na C1, na C3 e na C4 a resposta é limitada a poucos *tokens*. Na C2 deixa-se espaço para o raciocínio.
+
+**Porquê:**
+
+- O `OllamaLLM` das fichas é uma interface de texto: junta a lista de turnos num único texto ("System: … Human: … AI: …"). O `ChatOllama`, da mesma biblioteca, envia cada turno com o seu papel, e o modelo aplica o seu próprio formato de conversa. É o que o *few-shot* em turnos `user`/`assistant` pressupõe.
+- A Ficha 8 usa temperatura 0,1 "para garantir maior precisão". Com 0 a descodificação é gulosa: a mesma pergunta dá sempre a mesma resposta, e os resultados são reprodutíveis.
+
+---
+
+## D20. Respostas inválidas contam como classe maioritária (8 dez. 2026)
+
+**Decisão:** a etiqueta extrai-se da resposta (na C2, da linha final `Resposta: HUM|LLM`). Se a resposta não tiver `HUM` nem `LLM`, a previsão é a classe maioritária do treino da partição, e a resposta conta como **inválida**. O número de inválidas por configuração e por LLM entra na análise.
+
+**Porquê:** as métricas do `src.avaliacao` só aceitam as duas classes. Uma terceira etiqueta "inválida" mudaria a F1 macro. A classe maioritária é a escolha neutra, a mesma da referência. Reportar as inválidas mostra quanto do erro vem de o LLM não seguir o formato.
+
+---
+
+## D21. As respostas dos LLM vão para o repositório (8 dez. 2026)
+
+**Decisão:** cada resposta fica guardada em `resultados/icl/<llm>.jsonl`, com a chave do pedido (*hash* do modelo, das mensagens e das opções), a configuração, a pergunta e o texto da resposta. O `predict` consulta este ficheiro antes de chamar o LLM. **Estes ficheiros entram no repositório.**
+
+**Porquê:**
+
+- Os notebooks têm de correr do início ao fim. Com as respostas guardadas, voltam a correr em qualquer computador, sem GPU nem Ollama, e dão os mesmos números.
+- As sessões do Colab caem. Como a cache é escrita resposta a resposta, ao voltar a correr só se pedem as que faltam.
+- São resultados, como os CSV de previsões, e não modelos nem *embeddings*. Ocupam pouco (texto curto; a C2 é a maior).
