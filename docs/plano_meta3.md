@@ -35,7 +35,7 @@ Os detalhes e as razões estão em [decisoes.md](decisoes.md) (D15 a D21).
 | 2. Código ICL | `src/icl.py`: estimador, *prompts*, extração da etiqueta, cache das respostas. `langchain-ollama` no `requirements.txt`. Teste rápido no Colab com cerca de 20 perguntas, para medir o tempo por chamada. **Feito a 9 dez.** (registo R1–R4, D22, D23) | Emerson | ter 8 |
 | 3. AMALIA | `06_icl_amalia.ipynb`: C1–C4, escolha do k na validação estratificada, três cenários, `resultados/icl_amalia.csv` e previsões. **Feito a 10 dez.** (registo R6–R7, D24, D25) | Emerson | qua 9 |
 | 4. Gemma | `07_icl_gemma.ipynb`: igual ao 06, com o `gemma3:12b` | Gonçalo | qua 9 |
-| 5. Comparação e análise | `08_comparacao.ipynb`: tabela Meta 2 + Meta 3, matriz de confusão, respostas inválidas, queda na validação por tema, erros comentados, exemplos de raciocínio da C2, concordância entre os LLM e o TF-IDF | Os dois | qua 9 – qui 10 |
+| 5. Comparação e análise | `08_comparacao.ipynb`: tabela Meta 2 + Meta 3, matriz de confusão, respostas inválidas, queda na validação por tema, erros comentados, exemplos de raciocínio da C2, concordância entre os LLM e o TF-IDF. **Feito a 10 dez.** com os dois LLM, comentários e resumo (registo R8, R11) | Os dois | qua 9 – qui 10 |
 | 6. Relatório final | `docs/relatorio_final/`, máximo de 7 páginas + referências, com a estrutura do enunciado. Reaproveita o relatório da Meta 2 | Os dois | qui 10 |
 | 7. Entrega | Correr os notebooks 01–08 de raiz, PDF, zip sem modelos, PR `dev` → `main`, *tag* `meta-3` | Os dois | sex 11 |
 

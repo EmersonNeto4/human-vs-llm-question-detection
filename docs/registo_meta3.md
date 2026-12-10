@@ -23,6 +23,9 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 11. **O *Chain-of-Thought* piora o AMALIA.** A C2 tem F1 0,36 contra 0,44 da C1: o raciocínio leva-o a concluir HUM quase sempre (R6).
 12. **Problema de método: o `GroupKFold` muda com a versão do scikit-learn.** Em empates de tamanho, os temas trocavam de partição no Colab. Corrigiu-se lendo as partições do `data/particoes.json` (D24, R6). Lição: guardar as partições e verificar a reprodução fora do Colab apanhou o erro.
 13. **A extração da etiqueta da C2 tem de exigir "Resposta: HUM|LLM" seguido.** A regra antiga aceitava a palavra "resposta" em qualquer frase ("para chegar à resposta, vejo se é HUM ou LLM"), e uma resposta cortada pelo limite de 400 *tokens* podia ganhar uma etiqueta em vez de contar como inválida. A proposta da revisão (linha a começar por "Resposta") deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "… típico de um utilizador humano. Resposta: HUM" na mesma linha. A regra adotada exige "Resposta" (ou "Resposta final") seguida logo da etiqueta e não muda nenhuma etiqueta do AMALIA (D25, R7). Para o Gemma, que escreve mais na C2, convém ver se há respostas cortadas. **Visto: nenhuma.** As 426 respostas da C2 do Gemma terminam em "Resposta: HUM|LLM" (R10).
+14. **O AMALIA sem exemplos parecidos e o TF-IDF erram em perguntas diferentes; com exemplos parecidos (C4), aproximam-se.** O kappa de Cohen entre o TF-IDF e o AMALIA C1–C3 é praticamente zero (−0,05 a 0,00). Na C4 é 0,20, e a C4 erra mais nas perguntas em que o TF-IDF erra (59% contra 39%). Uma explicação possível: a C4 usa as perguntas do treino mais parecidas, que são em parte a mesma informação que o TF-IDF aprende (R8).
+15. **Há perguntas LLM que ninguém reconhece.** No teste, 13 das 86 perguntas são erradas pelo TF-IDF e pela C4 ao mesmo tempo. Dez são perguntas LLM curtas e factuais ("Quem criou o Pac-Man?"), que não se distinguem de uma pergunta escrita por uma pessoa (R8). Para a análise de erros e a defesa: o limite da tarefa só com a pergunta.
+16. **As justificações da C2 do AMALIA são genéricas.** "Clara" e "estruturada" aparecem em 85–100% das respostas, concluam HUM ou LLM. O raciocínio não usa sinais que separem as classes, o que explica o 97% de HUM (R8).
 17. **O Gemma fica à frente do AMALIA, mas também abaixo da Meta 2.** F1 macro (estratificada / por tema / teste): C1 0,48 / 0,48 / 0,45 (AMALIA 0,44 / 0,44 / 0,40); C2 0,52 / 0,52 / 0,52 (0,36 / 0,36 / 0,35); C3 0,51 / 0,47 / 0,56 (0,45 / 0,49 / 0,40). A melhor do Gemma é a C4 com k = 4: 0,55 / 0,57 / 0,47 (AMALIA C4, k = 16: 0,54 / 0,48 / 0,60). O TF-IDF + LinearSVC tem 0,65 / 0,58 / 0,71 (R10).
 18. **O *Chain-of-Thought* ajuda o Gemma e piora o AMALIA.** No Gemma, a C2 tem 0,52 contra 0,48 da C1, e é a configuração mais estável nos três cenários. Mesmo assim, as justificações não separam as classes: "direta" aparece em 100% das respostas, concluam HUM ou LLM, e "factual" em 89% e 100% (R10). É o mesmo padrão do achado 16 (o "clara" e o "estruturada" do AMALIA).
 19. **O viés do Gemma muda de sentido com exemplos.** Sem exemplos responde HUM em 67% das perguntas (C1 e C2); com exemplos responde sobretudo LLM (HUM em 28–54% das respostas, conforme a configuração e o k). O AMALIA preferia HUM em todas as configurações (achado 8) (R10).
@@ -30,6 +33,10 @@ Lista acumulada do que se aprendeu, para o relatório (análise de erros, desafi
 21. **Na C4 do Gemma, o k escolhido na validação não se confirma no teste.** Com k = 4 tem 0,55 na estratificada e 0,57 por tema, mas 0,47 no teste, onde acerta só 13 das 44 perguntas HUM. O teste tem 86 perguntas (cerca de 1,2 pontos por erro) e não serve para escolher, por isso a escolha fica. Para o relatório: a variação entre cenários é da ordem das diferenças entre configurações (R10).
 22. **O Gemma não tem turno de sistema.** O formato de conversa no Ollama (`ollama show gemma3:12b --template`) põe as mensagens de sistema num turno do utilizador à parte (`<start_of_turn>user`). As instruções e o "Vamos pensar passo a passo." da C2 ficam num turno separado da pergunta, que era o objetivo da D22. Responde à dúvida da revisão do #36 (R7, R10). Para o relatório: o mesmo *prompt* chega aos dois modelos com uma forma diferente.
 23. **Há um artefacto de codificação no treino.** Uma pergunta HUM tem as aspas guardadas como `_x0093_…_x0094_` (nenhuma no teste, nenhuma LLM). Na C2, o Gemma conclui LLM por causa dessa marca (R10). Só afeta uma pergunta, mas é um exemplo para a análise de erros: o modelo usa sinais que vêm da preparação dos dados.
+24. **O AMALIA não reconhece melhor as perguntas que gerou.** Todas as perguntas LLM são do AMALIA, mas o recall de LLM do Gemma é maior nas quatro configurações: 0,33–0,76 contra 0,03–0,52. Mesmo na C1, em que os dois preferem HUM, o Gemma acerta mais LLM (0,33 contra 0,22) e perde pouco nas HUM (0,66 contra 0,73). O AMALIA tende a achar humanas as perguntas que ele próprio gerou (R11). Para a defesa: contraria a hipótese da preferência de um LLM pelo próprio texto, dada na teórica.
+25. **Na C2, os dois LLM descrevem as perguntas da mesma maneira, conclua o que concluir.** O AMALIA usa "clara" e "estruturada" (85–100% das respostas), o Gemma "direta", "factual" e "simples" (89–100%), sejam as conclusões HUM ou LLM. O AMALIA liga essas descrições a HUM. O Gemma usa-as para justificar as duas classes. O raciocínio justifica uma decisão que não decorre da análise (R11).
+26. **Nos LLM, a queda para a validação por tema não é sistemática.** Os supervisionados caem todos 0,04–0,07 da estratificada para a validação por tema. No ICL, duas configurações caem como eles, a C4 do AMALIA (0,05) e a C3 do Gemma (0,04), e duas sobem, a C3 do AMALIA e a C4 do Gemma. Tudo dentro do desvio. Não se pode dizer que os exemplos mudam pouco as respostas: na C3 do AMALIA com k = 16, a fração de HUM vai de 15% a 93% conforme a partição (R12). O Gemma C4 por tema (0,57) fica ao nível da Meta 2 (R11).
+27. **Os LLM concordam mais entre si do que com o TF-IDF, mas pouco.** O kappa entre os dois LLM na mesma configuração é de 0,34 na C1 e 0,37 na C3 (com os mesmos exemplos), mas só 0,01 na C2 e 0,19 na C4. Com o TF-IDF, o kappa não passa de 0,20. No teste, os três melhores modelos erram juntos só 6 das 86 perguntas. O Gemma acerta perguntas LLM curtas e factuais que o TF-IDF e o AMALIA erram, mas toma 23 perguntas HUM por LLM (R11).
 
 ## Entradas
 
@@ -226,6 +233,40 @@ Fração de HUM na C3 com k = 16, com a cache limpa: 52% (era 59% com as respost
 
 **Consequências:** o `src/icl.py` passa a ter a regra nova, e o teste com o LLM falso continua a passar. O notebook 06 ganhou a secção "Resumo". O bloco 3 fica pronto para o PR (`Closes #30`).
 
+### R8. Notebook 08 (comparação), primeira versão só com o AMALIA (10 dez. 2026)
+
+**O quê:** o notebook `08_comparacao` junta a Meta 2 e a Meta 3. Tem sete secções: tabela geral, queda por tema, previsões e matrizes de confusão (com a pergunta "o AMALIA reconhece melhor as perguntas que gerou?"), respostas inválidas, concordância com o TF-IDF, erros comentados no teste e o raciocínio da C2.
+
+**Porquê:** o Gonçalo está a correr o notebook 07 (Gemma, cerca de 2,5 h). Para não ficar parado à espera, o 08 fica feito já. Um LLM entra quando existe o seu `resultados/icl_<llm>.csv`, por isso as linhas do Gemma aparecem sem mudar o código.
+
+**Como:**
+
+- O 08 não chama nenhum LLM. As previsões da validação (340 perguntas, 5 partições estratificadas) refazem-se a partir da cache, com o mesmo `ClassificadorICL`.
+- O TF-IDF volta a ser treinado com as mesmas peças do 05.
+- O teste lê as previsões guardadas por cada notebook.
+- Corrido neste portátil, sem GPU nem Ollama, do início ao fim, sem erros.
+- **Nomes que o 07 tem de usar:** cache `gemma`, `icl_gemma.csv` e `previsoes_icl_gemma.csv`, com a coluna `llm` a começar por "Gemma" e as colunas das previsões "Gemma C1" a "Gemma C4", como no 06.
+
+**Resultados (só AMALIA):**
+
+- **Os números batem com o 06:** a C4 acerta 111 HUM e 73 LLM na validação. O TF-IDF + LinearSVC acerta 117 HUM e 104 LLM, como na Meta 2.
+- **O controlo da queda por tema funciona.** Na C1 a queda é 0,000 e na C2 0,001. Sem exemplos no *prompt*, cada pergunta recebe a mesma resposta nos dois cenários. A C4 cai 0,05, perto dos modelos supervisionados (0,04–0,07). A C3 *sobe* 0,04 por tema, dentro do desvio entre partições (0,05–0,07).
+- **Concordância com o TF-IDF (kappa de Cohen, validação):**
+  - C1–C3: entre −0,05 e 0,00.
+  - C4: 0,20.
+  - Das 119 perguntas em que o TF-IDF erra, a C4 erra 59%. Nas outras erra 39%.
+  - Na C1–C3, a taxa de erro é a mesma nos dois grupos (47–52%).
+- **13 das 86 perguntas do teste ninguém acerta** (nem o TF-IDF, nem a C4). Dez são perguntas LLM curtas e factuais classificadas como HUM, como "Quem criou o Pac-Man?" ou "Em que cidade se realizam os Jogos Olímpicos de 2028?". Três são perguntas HUM classificadas como LLM.
+- **No teste, a C4 acerta 12 perguntas que o TF-IDF erra**, e o TF-IDF acerta 20 que a C4 erra. Destas 20, 14 são LLM classificadas como HUM.
+- **As justificações da C2 não distinguem as classes.** "Clara" aparece em 99% das que concluem HUM e em 85% das que concluem LLM; "estruturada", em 97% e 100%. "Humano" aparece em 49% e 31%.
+- **Recall de LLM do AMALIA** (o AMALIA gerou todas as perguntas LLM): 0,22 na C1, 0,03 na C2, 0,52 na C3 e 0,44 na C4. Só se conclui alguma coisa ao lado do Gemma.
+
+**Consequências:**
+
+- Quando chegarem os resultados do Gemma, corre-se o 08 de novo e escrevem-se os comentários de cada secção e o resumo.
+- Os achados 14 a 16 entram no topo deste registo.
+- A tabela para o relatório fica em `resultados/tabela_final_meta3.csv`.
+
 ### R9. Notebook 07 (Gemma): verificação com um LLM falso e envio para o Drive (10 dez. 2026)
 
 **O quê:** criar o `07_icl_gemma.ipynb` a partir do 06 e corrê-lo do início ao fim neste portátil (macOS), com um LLM falso, numa cópia temporária do repositório.
@@ -307,6 +348,71 @@ F1 macro nos três cenários:
 - O bloco 4 fica pronto para o PR (`Closes #31`): o notebook 07 com a secção "Resumo" e os três ficheiros de resultados.
 - O Emerson pode voltar a correr o 08 com os dois LLM.
 - Os números da análise dos exemplos (C3 por partição e vizinhos da C4) estão só neste registo. Para entrarem no relatório, têm de sair do 08 (comentário no #32).
+
+### R11. Notebook 08 com os dois LLM e revisão do Gonçalo (10 dez. 2026)
+
+**O quê:** juntar o ramo do Gemma (#38) ao `meta-3-comparacao`, tratar a revisão do 08 que o Gonçalo deixou no #32 e voltar a correr o 08 com os dois LLM.
+
+**Porquê:** o 08 é a fonte dos números da comparação no relatório. A análise dos exemplos da C3 e da C4 estava só no `analise_vies.py`, que não é entregue.
+
+**Verificação do 07, antes de usar os números:** o 07 voltou a correr neste portátil (Windows), numa cópia do ramo `meta-3-gemma`, só com a cache. O `icl_gemma.csv` e o `previsoes_icl_gemma.csv` ficaram iguais byte a byte aos do Colab, e a cache não ganhou nenhuma resposta. Confirma a R10 noutro sistema.
+
+**Revisão do Gonçalo (#32), os quatro pontos tratados:**
+
+1. **Secção nova "Os exemplos do *prompt*"**, para os dois LLM e os três valores de k:
+   - na C3, a fração de HUM por partição, com a sequência de etiquetas dos exemplos;
+   - na C4, a concordância com o vizinho mais parecido e com a maioria dos vizinhos.
+   Na maioria, os empates (possíveis com k par) ficam de fora e são contados à parte: 126 perguntas com k = 4, 84 com k = 8 e 72 com k = 16. O `analise_vies.py` resolvia os empates pela etiqueta que aparecia primeiro. Por isso, a concordância do Gemma com a maioria dá 47–49% no notebook, contra 47–52% na R10. Os outros números da R6 e da R10 confirmam-se.
+2. O comentário da lista `outros` (acertos por classe) foi corrigido: tem os outros modelos da Meta 2, não só os de *embeddings*.
+3. Nos termos da C2, "natural" deixou de contar "pouco natural" e "não natural", que passaram a ter linha própria. "Direta" e "factual" entraram por causa do Gemma.
+4. Na C2 mostram-se 2 perguntas HUM e 2 LLM, em vez de 2 e 1.
+
+**Resultados (08 com os dois LLM; as interpretações ficam nos comentários de cada secção e no resumo do 08):**
+
+- **Melhor de cada família pela estratificada** (F1 estratificada / por tema / teste): TF-IDF + LinearSVC 0,65 / 0,58 / 0,71; *embeddings* + regressão logística 0,60 / 0,56 / 0,58; AMALIA C4 (k = 16) 0,54 / 0,48 / 0,60; Gemma C4 (k = 4) 0,55 / 0,57 / 0,47.
+- **Queda por tema** (estratificada − por tema): C1 e C2 entre −0,002 e 0,005 nos dois LLM; AMALIA C3 −0,04 e C4 0,05; Gemma C3 0,04 e C4 −0,02.
+- **Recall de LLM / HUM na validação:**
+
+  | | AMALIA | Gemma |
+  | --- | --- | --- |
+  | C1 | 0,22 / 0,73 | 0,33 / 0,66 |
+  | C2 | 0,03 / 0,97 | 0,36 / 0,71 |
+  | C3 | 0,52 / 0,47 | 0,76 / 0,33 |
+  | C4 | 0,44 / 0,63 | 0,70 / 0,43 |
+
+- **Teste, Gemma C4:** acerta 13 de 44 HUM e 29 de 42 LLM.
+- **Kappa de Cohen (validação):**
+  - TF-IDF com o AMALIA: −0,05 a 0,20; com o Gemma: −0,03 a 0,09.
+  - AMALIA com o Gemma, na mesma configuração: C1 0,34, C2 0,01, C3 0,37, C4 0,19.
+- **Erros em comum com o TF-IDF** (taxa de erro quando o TF-IDF erra / quando acerta): Gemma C1 0,49 / 0,51, C2 0,51 / 0,43, C3 0,47 / 0,46, C4 0,45 / 0,44.
+- **Teste:**
+  - os três melhores (TF-IDF, AMALIA C4 e Gemma C4) erram juntos 6 das 86 perguntas: 3 HUM e 3 LLM;
+  - o Gemma acerta 12 perguntas que o TF-IDF erra, das quais 9 são LLM;
+  - erra 31 que o TF-IDF acerta, das quais 23 são HUM.
+- **Termos da C2** (fração nas respostas que concluem HUM / LLM):
+  - Gemma: "direta" 1,00 / 1,00; "factual" 0,89 / 1,00; "simples" 0,92 / 0,97; "modelo de linguagem" 0,13 / 0,87;
+  - AMALIA: "clara" 0,99 / 0,85; "estruturada" 0,97 / 1,00;
+  - "pouco natural" ou "não natural": quase nunca (0,00 arredondado).
+
+**Achados:** 24 a 27, no topo deste registo.
+
+**Consequências:**
+
+- O 08 tem comentários em todas as secções e um resumo.
+- O relatório final passa a usar os números do 08, incluindo os da análise dos exemplos.
+- O `meta-3-comparacao` inclui o ramo do Gemma. O PR deste ramo fica para depois do #38.
+
+### R12. Revisão do Gonçalo no PR #39 (10 dez. 2026)
+
+**O quê:** o Gonçalo reviu o PR #39 (notebook 08). Correu o 08 no macOS (scikit-learn 1.9.1) só com as respostas guardadas: a `tabela_final_meta3.csv` ficou igual byte a byte. Conferiu com os outputs as afirmações dos comentários e pediu duas correções e um pormenor.
+
+**Correções** (os números confirmados nos outputs do 08):
+
+1. **Secção 5, Gemma.** "Os exemplos puxam-no sempre para LLM" era falso com k = 4: nas partições 1 e 5 responde HUM a 72% e 87% das perguntas, mais do que sem exemplos (66% na C1, 67% na C2). Passou a "Com 8 e 16 exemplos, puxam-no para LLM em todas as partições (18–59% de HUM, contra 66–67% sem exemplos). Com 4, depende da partição (26–87%)."
+2. **Secção 2, último ponto.** "Os LLM não mostram a dependência do tema" era forte demais, porque a C4 do AMALIA cai 0,05, tanto como os supervisionados. Também saiu "bate com o pouco que os exemplos mudam as respostas": na C3 do AMALIA com k = 16, a fração de HUM vai de 15% a 93%. Passou a "a queda não é sistemática: duas configurações caem como os modelos supervisionados e duas sobem". Achado 26 ajustado.
+3. **Pormenor, secção 6.** "Os erros dos LLM não dependem dos do TF-IDF" passou a "dependem pouco", com o maior caso: Gemma C2, 51% contra 43%.
+
+**Verificação:** o 08 corre do início ao fim no Windows. Os CSV de `resultados/` não mudam. No relatório, a frase "no ICL não há padrão" passa a ter a mesma redação.
 
 ### Problemas de execução no Colab (9 dez. 2026)
 
