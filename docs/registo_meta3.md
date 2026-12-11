@@ -645,6 +645,8 @@ A negrito, o melhor de cada família pela estratificada. A entrada só com a per
 - O zip `PLN_Meta3_Emerson_Neto_Goncalo_Bento.zip` tem 32 ficheiros (cerca de 0,9 MB). Está no Drive, na pasta `pln-projeto`, junto do PDF final.
 - **Repetido no macOS** (Gonçalo, Python 3.14), numa cópia limpa do `3d7893e`. Os notebooks, o `src/`, os dados e os resultados desse commit são iguais aos do `9d0faac`. O `langchain-ollama` não estava instalado e o `_llm` da cópia dava erro, por isso qualquer pedido ao LLM falhava. Os oito notebooks correram sem erros em cerca de 1 min 50 s (o 03, com os quatro modelos de *embeddings*, demora 58 s), e o 06, o 07 e o 08 não pediram nenhuma resposta. Tudo saiu igual byte a byte, exceto o `modelo_b.csv` e o `modelo_b_comparacao.csv`, pela diferença já conhecida entre sistemas (R13): o MiniLM-L6 com regressão logística na validação estratificada dá 0,5913 no macOS e 0,5885 no Windows. Arredondado fica 0,59 nos dois, e não muda nenhuma escolha, nenhuma previsão nem a tabela final. Noutro computador, o 03 precisa de internet na primeira execução, para descarregar os modelos de *embeddings*.
 
+- **Zip gerado outra vez** depois da revisão do #40: a Tabela 3 (resultados) voltou a ser citada no texto ("três cenários (Tabela 3: 0,65, 0,61 e 0,68)"). Muda só o PDF; os notebooks, o `src/`, os dados e os resultados são os mesmos do `9d0faac`. Todas as tabelas e figuras do relatório são agora citadas no texto.
+
 **Consequências:** falta integrar o #40, fazer o PR da `dev` para a `main`, criar a *tag* `meta-3` e submeter no Inforestudante. Se o relatório mudar depois disto, o zip tem de ser gerado outra vez.
 
 ### Problemas de execução no Colab (9 dez. 2026)
