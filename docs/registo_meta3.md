@@ -625,6 +625,27 @@ A negrito, o melhor de cada família pela estratificada. A entrada só com a per
 
 **Consequências:** o relatório usa estes números e os achados revistos. Falta integrar o #41 na `dev` e atualizar o relatório (#40).
 
+### R18. Execução final dos notebooks 01–08 e zip da entrega (11 dez. 2026)
+
+**O quê:** correr os notebooks 01 a 08 de raiz, a partir do estado final do relatório (`9d0faac`, que já inclui a `dev` com o #41), e montar o zip da entrega com os notebooks executados.
+
+**Porquê:** o enunciado pede o código e o relatório, sem modelos. Os notebooks têm de correr do início ao fim, e com os resultados à vista os docentes não precisam de os correr.
+
+**Como:**
+
+- Numa cópia limpa do `9d0faac`, no Windows, sem Ollama: o 01 a 08 por ordem, com o `nbclient`. Um LLM que fosse chamado daria erro.
+- Das saídas tiraram-se só os avisos do `stderr` (barras de progresso, aviso do Hugging Face, um caminho local). No 06 e no 07, a linha que imprime a raiz do projeto mostra `pln-projeto` em vez do caminho da cópia temporária.
+- O zip leva: `relatorio_final.pdf`, um `LEIA-ME.md` (conteúdo e como correr), `requirements.txt`, `src/`, `notebooks/`, `data/` e `resultados/` (com `resultados/icl/`). Não leva `docs/`, o `CLAUDE.md` nem o README, que são internos.
+
+**Resultados:**
+
+- Os 8 notebooks correram sem nenhuma célula com erro e sem pedir respostas aos LLM.
+- `data/`, `resultados/` e `src/` ficaram iguais aos do commit: o `particoes.json` sai igual, e as métricas e as previsões também.
+- Não há referências internas (D#, R#, Ficha, `docs/`) nos notebooks, no `src/`, no relatório nem no LEIA-ME.
+- O zip `PLN_Meta3_Emerson_Neto_Goncalo_Bento.zip` tem 32 ficheiros (cerca de 0,9 MB). Está no Drive, na pasta `pln-projeto`, junto do PDF final.
+
+**Consequências:** falta integrar o #40, fazer o PR da `dev` para a `main`, criar a *tag* `meta-3` e submeter no Inforestudante. Se o relatório mudar depois disto, o zip tem de ser gerado outra vez.
+
 ### Problemas de execução no Colab (9 dez. 2026)
 
 Para não se repetirem nos notebooks 06 e 07:
