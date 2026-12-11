@@ -19,7 +19,7 @@ Os detalhes e as razões estão em [decisoes.md](decisoes.md) (D15 a D21).
   | C1 | *Zero-shot* | nenhum | teórica de LLMs; Ficha 8, Ex. 1.1 e 1.3 |
   | C2 | *Zero-shot* com *Chain-of-Thought* | nenhum | teórica de LLMs; Ficha 8, Ex. 1.4 |
   | C3 | *Few-shot* aleatório | k, equilibrados HUM/LLM, os mesmos para toda a partição | teórica de LLMs; Ficha 8, Ex. 1.2 |
-  | C4 | *Few-shot* por semelhança | os k mais parecidos com a pergunta (*embeddings* MiniLM-L12 do Modelo B) | Ficha 8, Ex. 1.2 + Ficha 5 |
+  | C4 | *Few-shot* por semelhança | os k mais parecidos com a pergunta (*embeddings* do Modelo B: MiniLM-L6 com os dados atualizados, D27) | Ficha 8, Ex. 1.2 + Ficha 5 |
 
 - **Classificador ICL = estimador do scikit-learn** (D18). O `fit` guarda os exemplos do treino da partição e o `predict` pergunta ao LLM. O `avaliacao.avaliar` funciona sem mudanças, e os exemplos vêm sempre do treino da partição: na validação por tema nunca são do tema avaliado.
 - **Hiperparâmetro:** k ∈ {4, 8, 16} na C3 e na C4, escolhido pela maior F1 macro **na validação estratificada**, como o `C` na Meta 2.

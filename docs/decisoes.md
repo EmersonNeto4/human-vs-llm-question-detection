@@ -293,7 +293,7 @@ Plano em [plano_meta3.md](plano_meta3.md). As regras da Meta 2 continuam: entrad
 | C1 | *Zero-shot*: turno de sistema com a tarefa e as classes | nenhum |
 | C2 | *Zero-shot* com *Chain-of-Thought*: o modelo raciocina e termina com a etiqueta | nenhum |
 | C3 | *Few-shot* aleatório | k equilibrados HUM/LLM, sorteados com `random_state=42`, os mesmos para toda a partição |
-| C4 | *Few-shot* por semelhança | os k exemplos do treino mais parecidos com a pergunta (cosseno entre *embeddings* `paraphrase-multilingual-MiniLM-L12-v2`, o modelo escolhido na Meta 2) |
+| C4 | *Few-shot* por semelhança | os k exemplos do treino mais parecidos com a pergunta (cosseno entre *embeddings* `paraphrase-multilingual-MiniLM-L12-v2`, o modelo escolhido na Meta 2; com os dados atualizados passou a `all-MiniLM-L6-v2`, D27) |
 
 Os exemplos vão como turnos `user`/`assistant` (Ficha 8, Ex. 1.2), e as instruções como turno de sistema com frases curtas e afirmativas (Ficha 8, Ex. 1.3).
 
@@ -397,3 +397,31 @@ Lidas do ficheiro, as partições são as mesmas em qualquer máquina, e neste p
 **Porquê:** a regra anterior aceitava a palavra "resposta" em qualquer frase, por isso uma resposta cortada pelo limite de 400 *tokens* antes da linha final podia ganhar uma etiqueta (ponto levantado pelo Gonçalo na revisão do PR #36). A alternativa proposta, exigir que a linha comece por "Resposta", deixaria inválidas 340 das 426 respostas do AMALIA, que escreve "Resposta: HUM" no fim da mesma linha da análise.
 
 **Evidência:** [registo_meta3.md](registo_meta3.md), R7. Nas respostas do AMALIA, a regra nova não muda nenhuma etiqueta. A chave da cache não depende da extração, por isso não foi preciso pedir nada de novo ao LLM.
+
+## D26. Conjunto de dados atualizado: tudo volta a correr (10 dez. 2026)
+
+**Decisão:** os TSV de treino e teste passam para a versão atualizada dos docentes. O `particoes.json` é gerado outra vez pelo `01_dados`, e os notebooks 01 a 08 voltam a correr com os dados novos. As configurações saem outra vez da validação estratificada, como antes.
+
+**Porquê:** os resultados até aqui usavam uma versão antiga dos dados. O treino passa de 342 para 362 perguntas (360 sem a repetida), com 94 perguntas novas e 74 que saem (267 ficam iguais). O teste passa de 86 para 91, e só 22 se mantêm. Entra um tema novo, Geografia do Brasil (16 perguntas no treino e 4 no teste). O `particoes.json` guardava os números das linhas do TSV antigo, por isso deixou de servir.
+
+**Consequências:** mudam os modelos escolhidos na Meta 2. No TF-IDF, a regressão logística passa a usar só caracteres (`C = 100`) e ganha ao LinearSVC por 0,648 contra 0,646. Nos *embeddings*, ganha o MiniLM-L6 (ver D27). O relatório da Meta 2 já entregue não muda; o relatório final usa os números dos dados novos e diz porque não coincidem.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R13.
+
+## D27. A C4 passa a usar o MiniLM-L6 (10 dez. 2026)
+
+**Decisão:** a C4 escolhe os exemplos parecidos com o `all-MiniLM-L6-v2` (`src/icl.py`, `MODELO_EMBEDDINGS`), e não com o `paraphrase-multilingual-MiniLM-L12-v2`.
+
+**Porquê:** a C4 usa o modelo de *embeddings* escolhido na Meta 2. Com os dados novos, o `03_modelo_b` escolhe o MiniLM-L6 com os dois classificadores (0,60 e 0,59 na estratificada, contra 0,56 e 0,57 do MiniLM-L12). A diferença está dentro do desvio, e a alternativa era manter o MiniLM-L12 por ser multilingue. O grupo decidiu manter a regra: a C4 continua ligada ao Modelo B.
+
+**Evidência:** `notebooks/03_modelo_b.ipynb`; [registo_meta3.md](registo_meta3.md), R13.
+
+## D28. Vizinhos da C4: empates numéricos pela ordem do treino (10 dez. 2026)
+
+**Decisão:** na C4, duas semelhanças que diferem menos de 1e-6 contam como empate, e os vizinhos empatados ficam pela ordem do treino (`src/icl.py`, `_ordenar` e `TOLERANCIA_EMPATE`).
+
+**Porquê:** os *embeddings* calculados no Colab e no portátil diferem no arredondamento (cerca de 1e-7). Na pergunta "Na mecânica automóvel, o que significa a sigla DPF?", dois vizinhos diferiam só 1,8e-7, e a ordem dos dois trocava entre máquinas: o *prompt* mudava e a resposta guardada não servia. O notebook não corria sem o LLM fora do Colab, que é um requisito de entrega.
+
+**Evidência:** [registo_meta3.md](registo_meta3.md), R14. Com a regra nova, as 3 962 respostas do AMALIA pedidas no Colab servem todas no portátil, e as métricas e as previsões ficam iguais às do Colab. Só 6 *prompts* têm empates destes, todos na C4 com k = 16.
+
+**Revisão (10 dez. 2026): a tolerância passa de 1e-6 para 5e-7.** Com 1e-6, o 07 (Gemma) não corria sem o LLM no macOS. Na validação por tema, os 16.º e 17.º vizinhos da pergunta "Qual é a maior albufeira de Portugal em área de espelho de água?" diferem 0,95e-6 a 1,13e-6 no macOS, conforme a ordem de cálculo dos *embeddings*, e 1,31e-6 no Windows: contavam como empate numas máquinas e noutras não. Medidas nas duas máquinas, as diferenças que decidem o *prompt* são duas: o DPF tem de contar como empate (no máximo 2,4e-7) e a albufeira não pode contar (no mínimo 0,95e-6). Os 5e-7 ficam entre as duas. As pirâmides (3,0e-7 a 6,6e-7) e a Medusa (8,1e-7 a 1,04e-6) também ficam perto da tolerância, mas aí a ordem do treino coincide com a ordem por semelhança: o *prompt* é o mesmo, conte ou não como empate. Com 5e-7, o 06 e o 07 correm sem o LLM no macOS, e as métricas e as previsões ficam iguais às do Colab. No Windows, 5e-7 e 1e-6 dão os mesmos vizinhos em todas as partições. Evidência: [registo_meta3.md](registo_meta3.md), R15 e R16.
