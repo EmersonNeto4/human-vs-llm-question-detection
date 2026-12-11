@@ -95,7 +95,7 @@ Usamos três cenários:
 (i)~validação cruzada estratificada com 5 partições no treino, usada para escolher
 hiperparâmetros;
 (ii)~validação por tema (\texttt{GroupKFold} com o tema como grupo) no treino.
-Como cada tema pertence a um só grupo, este cenário testa temas e estilos de
+Como cada grupo escreveu sobre um só tema, este cenário testa temas e estilos de
 grupos nunca vistos;
 (iii)~o conjunto de teste oficial, usado apenas para o resultado final: cada
 modelo é avaliado no teste uma vez, com a configuração já escolhida.
@@ -132,8 +132,9 @@ escolhido é o pior dos quatro.
 (Tabela~\ref{tab:resultados}), e dentro de cada representação os dois
 classificadores empatam. O melhor modelo pela validação estratificada é o TF-IDF
 de caracteres com regressão logística: 0,65 na validação, 0,61 por tema e 0,68
-no teste. Quase todos perdem pontos quando o tema é novo (o TF-IDF 3 a 4, os
-\emph{embeddings} até 7). Parte do sinal é vocabulário de tema: 9 dos 30
+no teste. Quase todos perdem pontos quando o tema é novo (o TF-IDF 3 a 4; os
+\emph{embeddings} escolhidos 2 a 3, e até 7 entre os quatro modelos comparados).
+Parte do sinal é vocabulário de tema: 9 dos 30
 n-gramas de palavras com mais peso aparecem num só tema (``felino'',
 ``pernambuco''). Há também um efeito de grupo: o estilo das perguntas do AMALIA
 muda com o \emph{prompt} de cada grupo. Na Cibersegurança, por exemplo, as
@@ -403,7 +404,7 @@ No teste, o TF-IDF e as duas C4 erram juntos só 6 das 91 perguntas: cinco
 humanas, como ``Qual é o lema dos Jogos Olímpicos?'', e uma gerada, ``Quem foi o
 herói que matou a Medusa no mito da transformação?''. São perguntas factuais e
 bem escritas, sem marcas de estilo que mostrem o autor. O Gemma acerta 18
-perguntas que o TF-IDF erra. Treze são perguntas \texttt{LLM} curtas e
+perguntas que o TF-IDF erra. Treze são perguntas \texttt{LLM}
 factuais, como ``Quais são os países que fazem fronteira com o Brasil?'', e o
 AMALIA erra dez delas. O Gemma paga este ganho nas perguntas humanas: das 27 que
 o TF-IDF acerta e o Gemma erra, 21 são \texttt{HUM} tomadas por \texttt{LLM}.
