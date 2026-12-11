@@ -492,7 +492,12 @@ de grupo. Na Meta 3, o \emph{in-context learning} ficou abaixo. Com os exemplos
 mais parecidos, os dois LLM chegam a 0,56--0,57 na validação, e tendem
 fortemente para uma das classes. O raciocínio passo a passo ajuda o
 Gemma, mas não mostra sinais que separem as classes. O AMALIA não reconhece as
-perguntas que ele próprio gerou. Nesta tarefa, um classificador simples,
+perguntas que ele próprio gerou. As duas metas apontam no mesmo sentido: não há
+uma marca geral que denuncie o autor. O pouco sinal que existe é próprio destes
+dados e aprende-se com muitos exemplos. Sem treino, os LLM aplicam uma ideia
+geral de como escreve um modelo de linguagem (perguntas ``claras'', ``diretas'',
+``factuais''), que aqui não separa as classes, e só se aproximam do TF-IDF quando
+recebem as perguntas mais parecidas. Nesta tarefa, um classificador simples,
 treinado com 360 perguntas, supera LLM de dimensão média usados sem treino.
 
 \textbf{Declaração de uso de IA:} usámos o assistente Claude Code (Anthropic)
