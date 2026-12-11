@@ -42,7 +42,7 @@ from . import avaliacao, dados
 
 CONFIGURACOES = ["C1", "C2", "C3", "C4"]
 PASTA_CACHE = avaliacao.RESULTADOS / "icl"
-MODELO_EMBEDDINGS = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+MODELO_EMBEDDINGS = "sentence-transformers/all-MiniLM-L6-v2"
 
 # Temperatura 0: a mesma pergunta dá sempre a mesma resposta (descodificação gulosa).
 OPCOES = {"temperature": 0, "seed": dados.SEED, "num_ctx": 4096}
@@ -133,6 +133,28 @@ def _embeddings(textos):
         for t, v in zip(novos, _modelo_embeddings().encode(novos, normalize_embeddings=True)):
             _vetores[t] = v
     return np.array([_vetores[t] for t in textos])
+
+
+# Semelhanças que diferem menos do que isto contam como empate. Entre máquinas,
+# os vetores diferem no arredondamento (até cerca de 4e-7 nas semelhanças), e
+# isso bastava para trocar a ordem de dois vizinhos quase empatados: o prompt
+# mudava. O valor fica entre o maior empate que tem de contar como tal (2,4e-7)
+# e a menor diferença que não pode contar (0,95e-6).
+TOLERANCIA_EMPATE = 5e-7
+
+
+def _ordenar(semelhancas):
+    """Índices por semelhança crescente; os empates ficam pela ordem do treino."""
+    ordem = np.argsort(semelhancas, kind="stable")
+    grupos, atual = [], [ordem[0]]
+    for anterior, seguinte in zip(ordem[:-1], ordem[1:]):
+        if semelhancas[seguinte] - semelhancas[anterior] < TOLERANCIA_EMPATE:
+            atual.append(seguinte)
+        else:
+            grupos.append(sorted(atual))
+            atual = [seguinte]
+    grupos.append(sorted(atual))
+    return np.concatenate(grupos)
 
 
 # ---------------------------------------------------------------------------
@@ -270,7 +292,7 @@ class ClassificadorICL(ClassifierMixin, BaseEstimator):
             for s in semelhancas:
                 # Os k mais parecidos, do menos para o mais parecido: o mais
                 # parecido fica mesmo antes da pergunta.
-                vizinhos = np.argsort(s, kind="stable")[-self.k:]
+                vizinhos = _ordenar(s)[-self.k:]
                 exemplos.append(list(self.treino_.iloc[vizinhos].itertuples(index=False, name=None)))
             return exemplos
         return [()] * len(X)
