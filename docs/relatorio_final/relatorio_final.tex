@@ -1,0 +1,557 @@
+% Relatório final (Metas 2 e 3) — PLN 2026/27
+% Limite: 7 páginas, sem contar as referências. Compilar com pdflatex (ou no Overleaf).
+% Tudo o que está a vermelho (\todo{...}) é provisório. Os números vêm sempre dos
+% notebooks (06, 07 e 08).
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\setlist{nosep}
+\captionsetup{font=small}
+\setlength{\parskip}{0.3em}
+
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{\vspace{-1.5cm}Classificação de perguntas por autor: humano ou LLM\\
+\large Processamento de Linguagem Natural 2026/27 --- Relatório final}
+\author{Emerson Neto (2023108722) \and Gonçalo Bento (2024208164)}
+\date{\vspace{-0.5em}11 de dezembro de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+% ---------------------------------------------------------------------------
+\section{Introdução}
+% ~1/2 página
+
+Na Meta 1, cada grupo criou perguntas de cultura geral sobre um tema: pelo menos
+10 escritas pelos alunos e pelo menos 10 geradas pelo LLM AMALIA. O nosso
+trabalho é distinguir as perguntas humanas (\texttt{HUM}) das geradas pelo LLM
+(\texttt{LLM}), só a partir do texto da pergunta. A questão de fundo é se o
+estilo de uma pergunta curta chega para revelar o seu autor, e se esse sinal se
+mantém em temas que o modelo nunca viu.
+
+Na Meta 2 treinámos modelos supervisionados com duas representações do texto,
+TF-IDF e \emph{sentence embeddings}. Na Meta 3 fazemos a mesma tarefa com
+\emph{in-context learning} (ICL): um LLM classifica cada pergunta só a partir
+do \emph{prompt}, sem treino de pesos. Usamos o AMALIA, um modelo para português
+europeu, e o Gemma~3~12B, um modelo multilingue de dimensão parecida, em quatro
+configurações: \emph{zero-shot}, \emph{zero-shot} com \emph{Chain-of-Thought},
+\emph{few-shot} com exemplos aleatórios e \emph{few-shot} com os exemplos mais
+parecidos. Todos os modelos, supervisionados ou não, são avaliados com o mesmo
+protocolo e as mesmas partições, por isso os números comparam-se diretamente.
+
+Nenhuma configuração de ICL chega aos modelos supervisionados. A melhor de cada
+LLM é a dos exemplos mais parecidos, com 0,57 (Gemma) e 0,56 (AMALIA) de F1
+macro na validação, contra 0,65 do TF-IDF.
+
+% ---------------------------------------------------------------------------
+\section{Conjunto de dados}
+% ~1/2 página
+
+Usamos a versão final do conjunto compilado pelos docentes, já dividido em
+treino (362 perguntas: 184 \texttt{HUM}, 178 \texttt{LLM}) e teste (91
+perguntas: 46 \texttt{HUM}, 45 \texttt{LLM}). Na Meta 2 usámos uma versão
+anterior: na versão final, no treino entram 94 perguntas e saem 74, entra um
+tema novo e o teste muda quase todo. Por isso voltámos a correr tudo, e os números da Meta 2 aqui
+diferem dos do relatório intermédio. Há 23 temas, todos presentes nos dois
+conjuntos, e não há perguntas em comum entre treino e teste. Cada tema foi
+criado por um grupo, mas na Geografia do Brasil as perguntas têm 16 códigos de
+autor diferentes. As classes estão equilibradas: a classe maioritária dá uma
+\emph{accuracy} de 51\%. A única pergunta repetida no treino (``Em que ano foi
+fundada a Universidade de Coimbra?'') aparece em dois temas, escrita por grupos
+diferentes: como \texttt{HUM} na História de Portugal e como \texttt{LLM} nas
+Tradições Académicas de Coimbra, o que ilustra o limite da tarefa. Removemos as duas
+ocorrências, ficando 360 perguntas de treino.
+
+O modelo recebe só o texto da pergunta, como define o enunciado. As respostas
+quase não trazem informação sobre o autor: com um modelo TF-IDF simples,
+sozinhas dão um F1 macro de 0,54 na validação estratificada e 0,49 por tema,
+contra 0,63 e 0,61 só com a pergunta, e juntá-las à pergunta não ajuda. As
+diferenças superficiais entre as classes são pequenas: em média, 11,7
+palavras por pergunta nas \texttt{HUM} e 11,2 nas \texttt{LLM}. Todas as
+perguntas \texttt{LLM} foram geradas pelo AMALIA, com o \emph{prompt} de cada
+grupo.
+
+% ---------------------------------------------------------------------------
+\section{Protocolo de avaliação}
+% ~1/4 de página (comum às duas metas)
+
+Usamos três cenários:
+(i)~validação cruzada estratificada com 5 partições no treino, usada para escolher
+hiperparâmetros;
+(ii)~validação por tema (\texttt{GroupKFold} com o tema como grupo) no treino.
+Como cada grupo escreveu sobre um só tema, este cenário testa temas e estilos de
+grupos nunca vistos;
+(iii)~o conjunto de teste oficial, usado apenas para o resultado final: cada
+modelo é avaliado no teste uma vez, com a configuração já escolhida.
+Calculamos a \emph{accuracy}, o F1 macro e a precisão e o \emph{recall} por
+classe (média $\pm$ desvio nas partições), com o scikit-learn
+\cite{pedregosa2011}. Aqui mostramos sobretudo o F1 macro; as restantes
+métricas estão nos notebooks. Todos os passos que aprendem com os dados
+são ajustados só ao treino de cada partição, e a semente é fixa (42). As
+partições ficam guardadas num ficheiro: o \texttt{GroupKFold} dá partições
+diferentes conforme a versão do scikit-learn, e assim os resultados reproduzem-se
+em qualquer computador.
+
+% ---------------------------------------------------------------------------
+\section{Meta 2: aprendizagem supervisionada}
+% ~1 página: versão condensada do relatório intermédio
+
+\textbf{Modelo A --- TF-IDF:} n-gramas de palavras (1--2), de caracteres (2--5)
+ou ambos, sem remover \emph{stopwords}, porque as palavras funcionais também são
+sinal de estilo. Os classificadores são a regressão logística e o LinearSVC; a
+variante e o parâmetro $C$ ($10^{-2}$ a $10^{2}$) escolhem-se pelo F1 macro na
+validação estratificada. Nos dois classificadores ficaram os n-gramas de
+caracteres, com $C=1$ (LinearSVC) e $C=100$ (regressão logística).
+
+\textbf{Modelo B --- \emph{sentence embeddings}:} cada pergunta é representada
+pelo seu \emph{embedding} \cite{reimers2019}, com os mesmos dois classificadores,
+para que uma diferença de resultado se deva só à representação. Comparámos
+quatro modelos de \emph{embeddings} (inglês, dois multilingues e um para
+português; Tabela~\ref{tab:meta2}). Nos dois classificadores ficou o inglês \texttt{all-MiniLM-L6-v2}.
+A escolha é pouco segura: os quatro ficam entre 0,53 e 0,60 na validação
+estratificada, quase todos dentro do desvio entre partições, e no teste o
+escolhido é o pior dos quatro.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Meta 2: F1 macro dos modelos supervisionados nos três cenários (média
+$\pm$ desvio nas partições). Em cima, o Modelo A (TF-IDF); em baixo, o Modelo B,
+com os quatro modelos de \emph{embeddings} comparados. O $C$ de cada linha foi
+escolhido pela validação estratificada. A negrito, o melhor de cada modelo pela
+validação estratificada.}
+\label{tab:meta2}
+\begin{tabular}{llcccc}
+\toprule
+Representação & Classificador & $C$ & Val.\ estratificada & Val.\ por tema & Teste \\
+\midrule
+\textbf{TF-IDF (caracteres)} & \textbf{Reg.\ logística} & 100 & \textbf{0,65} $\pm$ 0,04 & 0,61 $\pm$ 0,05 & 0,68 \\
+ & LinearSVC & 1 & 0,65 $\pm$ 0,04 & 0,62 $\pm$ 0,04 & 0,68 \\
+\midrule
+\textbf{MiniLM-L6 (inglês)} & \textbf{LinearSVC} & 0,1 & \textbf{0,60} $\pm$ 0,03 & 0,56 $\pm$ 0,05 & 0,53 \\
+ & Reg.\ logística & 1 & 0,59 $\pm$ 0,04 & 0,57 $\pm$ 0,05 & 0,54 \\
+\addlinespace
+MiniLM-L12 (multilingue) & LinearSVC & 1 & 0,56 $\pm$ 0,04 & 0,54 $\pm$ 0,06 & 0,58 \\
+ & Reg.\ logística & 1 & 0,57 $\pm$ 0,04 & 0,56 $\pm$ 0,05 & 0,59 \\
+\addlinespace
+mpnet (multilingue) & LinearSVC & 100 & 0,56 $\pm$ 0,04 & 0,53 $\pm$ 0,06 & 0,59 \\
+ & Reg.\ logística & 0,1 & 0,56 $\pm$ 0,03 & 0,49 $\pm$ 0,05 & 0,55 \\
+\addlinespace
+Serafim (português) & LinearSVC & 0,01 & 0,53 $\pm$ 0,03 & 0,55 $\pm$ 0,05 & 0,60 \\
+ & Reg.\ logística & 0,01 & 0,55 $\pm$ 0,05 & 0,52 $\pm$ 0,08 & 0,62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Resultados:} o TF-IDF supera os \emph{embeddings} nos três cenários
+(Tabela~\ref{tab:meta2}), e dentro de cada representação os dois
+classificadores empatam. O melhor modelo pela validação estratificada é o TF-IDF
+de caracteres com regressão logística: 0,65 na validação, 0,61 por tema e 0,68
+no teste. Quase todos perdem pontos quando o tema é novo (o TF-IDF 3 a 4; os
+\emph{embeddings} escolhidos 2 a 3, e até 7 entre os quatro modelos comparados).
+Parte do sinal é vocabulário de tema: 9 dos 30
+n-gramas de palavras com mais peso aparecem num só tema (``felino'',
+``pernambuco''). Há também um efeito de grupo: o estilo das perguntas do AMALIA
+muda com o \emph{prompt} de cada grupo. Na Cibersegurança, por exemplo, as
+perguntas \texttt{LLM} são definições curtas (6,7 palavras em média) e as
+\texttt{HUM} é que são longas (16,6).
+
+% ---------------------------------------------------------------------------
+\section{Meta 3: \emph{in-context learning}}
+% ~1 1/2 páginas
+
+\textbf{LLM.} O AMALIA (\texttt{teex/amalia:q4\_K\_M}) é obrigatório pelo
+enunciado: é um modelo aberto para português europeu, que continua o
+pré-treino do EuroLLM-9B \cite{martins2024} com mais dados em português
+europeu, entre eles o Arquivo.pt \cite{simplicio2026}. Foi também o LLM que gerou as perguntas
+\texttt{LLM}. Para comparar, escolhemos o Gemma~3~12B (\texttt{gemma3:12b})
+\cite{gemma2025}, aberto, multilingue e com menos de 21B parâmetros. Os dois
+correm pelo Ollama, quantizados a 4 bits, numa GPU T4 do Google Colab. Usamos
+temperatura 0 e semente 42, por isso a mesma pergunta dá sempre a mesma
+resposta. Cada resposta fica guardada: com elas, os notebooks voltam a dar os
+mesmos números sem GPU.
+
+\textbf{\emph{Prompt}.} O turno de sistema descreve a tarefa e o formato da
+resposta; o turno do utilizador é só a pergunta entre aspas angulares, igual em
+todas as configurações (Tabela~\ref{tab:prompts}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Os \emph{prompts}. O turno de sistema junta o texto comum ao fim da
+configuração; na C3 e na C4, os $k$ exemplos vêm antes da pergunta, como pares
+de turnos.}
+\label{tab:prompts}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Turno & Texto \\
+\midrule
+Sistema (todas) & Vais receber uma pergunta em português sobre um tema, entre
+« e ». A pergunta foi escrita por uma pessoa ou gerada por um modelo de
+linguagem. Diz quem a escreveu: HUM se foi uma pessoa, LLM se foi um modelo de
+linguagem. Avalia só o texto entre « e ». \\
+\quad fim na C1, C3, C4 & Responde só com HUM ou LLM, sem mais nada. \\
+\quad fim na C2 & Analisa o estilo, o vocabulário e a estrutura da pergunta em
+poucas frases. Termina com uma linha no formato `Resposta: HUM' ou
+`Resposta: LLM'. Vamos pensar passo a passo. \\
+\midrule
+Exemplos (C3, C4) & $k$ vezes: \textit{utilizador} Pergunta: «\ldots»;
+\textit{assistente} HUM ou LLM (a etiqueta certa) \\
+\midrule
+Utilizador (todas) & Pergunta: «Quem criou o Pac-Man?» \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Configurações.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{C1 --- \emph{zero-shot}:} só as instruções e a pergunta.
+\item \textbf{C2 --- \emph{zero-shot} com \emph{Chain-of-Thought}}
+\cite{wei2022,kojima2022}: em vez da última frase, pede-se uma análise curta do
+estilo, do vocabulário e da estrutura, terminada por ``Resposta: HUM'' ou
+``Resposta: LLM'', e acrescenta-se ``Vamos pensar passo a passo.''. A frase vai
+no turno de sistema: num teste preliminar com 20 perguntas, posta a seguir à
+pergunta, os dois LLM liam-na como parte dela e usavam-na como indício do autor.
+\item \textbf{C3 --- \emph{few-shot} aleatório} \cite{brown2020}: $k$ perguntas
+do treino, metade de cada classe, como pares de turnos (pergunta e etiqueta
+certa).
+\item \textbf{C4 --- \emph{few-shot} por semelhança} \cite{liu2022}: as $k$
+perguntas do treino mais parecidas com a pergunta, pela semelhança do cosseno
+entre os \emph{embeddings} do Modelo B (\texttt{all-MiniLM-L6-v2}); a mais
+parecida fica mesmo antes da pergunta.
+\end{itemize}
+
+\textbf{Mesmo protocolo da Meta 2.} O classificador ICL é um estimador do
+scikit-learn: o \texttt{fit} guarda as perguntas do treino da partição, e só
+delas saem os exemplos do \emph{prompt}; o \texttt{predict} pergunta ao LLM.
+Assim, os três cenários e as partições são os mesmos dos modelos supervisionados,
+e na validação por tema os exemplos nunca são do tema avaliado. O número de
+exemplos $k \in \{4, 8, 16\}$ da C3 e da C4 escolhe-se pela validação
+estratificada, como o $C$ da Meta 2. Uma resposta sem \texttt{HUM} nem
+\texttt{LLM} no formato pedido conta como inválida e passa a ser a classe
+maioritária do treino.
+
+% ---------------------------------------------------------------------------
+\section{Resultados e discussão}
+% ~1 1/2 páginas
+
+\begin{table}[h]
+\centering
+\small
+\caption{F1 macro nos três cenários de avaliação (média $\pm$ desvio nas
+partições). Em cada família, o melhor modelo pela validação estratificada está
+a negrito (os dois TF-IDF só diferem na terceira casa decimal).}
+\label{tab:resultados}
+\begin{tabular}{lccc}
+\toprule
+Modelo & Val.\ estratificada & Val.\ por tema & Teste oficial \\
+\midrule
+Classe maioritária & 0,34 $\pm$ 0,00 & 0,34 $\pm$ 0,01 & 0,34 \\
+\midrule
+\textbf{TF-IDF (caracteres) + Reg.\ logística} & \textbf{0,65} $\pm$ 0,04 & 0,61 $\pm$ 0,05 & 0,68 \\
+TF-IDF (caracteres) + LinearSVC & 0,65 $\pm$ 0,04 & 0,62 $\pm$ 0,04 & 0,68 \\
+\textbf{\emph{Embeddings} + LinearSVC} & \textbf{0,60} $\pm$ 0,03 & 0,56 $\pm$ 0,05 & 0,53 \\
+\emph{Embeddings} + Reg.\ logística & 0,59 $\pm$ 0,04 & 0,57 $\pm$ 0,05 & 0,54 \\
+\midrule
+AMALIA C1 & 0,45 $\pm$ 0,06 & 0,44 $\pm$ 0,05 & 0,39 \\
+AMALIA C2 & 0,37 $\pm$ 0,02 & 0,37 $\pm$ 0,04 & 0,33 \\
+AMALIA C3 ($k=16$) & 0,49 $\pm$ 0,07 & 0,42 $\pm$ 0,04 & 0,50 \\
+\textbf{AMALIA C4 ($k=8$)} & \textbf{0,56} $\pm$ 0,07 & 0,55 $\pm$ 0,06 & 0,57 \\
+\midrule
+Gemma C1 & 0,48 $\pm$ 0,02 & 0,48 $\pm$ 0,07 & 0,46 \\
+Gemma C2 & 0,55 $\pm$ 0,01 & 0,55 $\pm$ 0,06 & 0,48 \\
+Gemma C3 ($k=4$) & 0,51 $\pm$ 0,06 & 0,53 $\pm$ 0,05 & 0,50 \\
+\textbf{Gemma C4 ($k=16$)} & \textbf{0,57} $\pm$ 0,03 & 0,52 $\pm$ 0,09 & 0,55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{O ICL fica abaixo dos modelos supervisionados.} Os dois LLM ficam acima
+da classe maioritária, mas nenhuma configuração chega ao TF-IDF em nenhum dos
+três cenários (0,65, 0,61 e 0,68). A melhor configuração de cada LLM é a C4:
+0,57 no Gemma e 0,56 no AMALIA, abaixo dos 0,60 dos \emph{embeddings}. Na
+validação por tema, os melhores LLM (AMALIA C4 e Gemma C2, 0,55) ficam perto
+dos \emph{embeddings} (0,56--0,57). No teste, as duas C4 (0,57 e 0,55) ficam
+mesmo acima dos \emph{embeddings} (0,53--0,54). Mas o teste tem 91 perguntas,
+cada erro vale cerca de 1,1 pontos, e as escolhas são as da validação.
+
+\textbf{O Gemma é melhor do que o AMALIA} nas quatro configurações na validação
+estratificada. As diferenças são menores do que o desvio entre partições, exceto
+na C2 (0,55 contra 0,37). Na C4 os dois ficam ao mesmo nível: 0,57 contra 0,56,
+e por tema e no teste a C4 do AMALIA fica ligeiramente à frente (0,55 contra
+0,52 e 0,57 contra 0,55).
+
+\textbf{O número de exemplos não atua da mesma forma nos dois LLM.} No AMALIA,
+a C3 só melhora com 16 exemplos (0,38 com $k=4$ e 0,49 com $k=16$), e a C4 é
+melhor com 8 ou 16 (0,56 e 0,55, contra 0,51 com $k=4$). No Gemma, a C3 quase
+não muda com $k$ (0,49 a 0,51), e a C4 melhora com 16 exemplos (0,57, contra
+0,51 com $k=4$ e $k=8$).
+
+\textbf{O \emph{Chain-of-Thought} ajuda o Gemma e piora o AMALIA.} No Gemma, a
+C2 passa a 0,55, contra 0,48 da C1, nas duas validações (no teste fica em 0,48).
+No AMALIA desce de 0,45 para 0,37, porque o raciocínio o leva a concluir
+\texttt{HUM} em 97\% das perguntas (Secção~\ref{sec:erros}).
+
+\textbf{Cada LLM tem a sua tendência} (Figura~\ref{fig:tendencia}). Na
+validação, com 51\% de perguntas \texttt{HUM}, o AMALIA responde \texttt{HUM} a
+74\% das perguntas na C1, a 97\% na C2 e a 65\% na C4. Só a C3 com 16 exemplos
+puxa para \texttt{LLM} (39\% de \texttt{HUM}). O Gemma responde \texttt{HUM} a
+67\% das perguntas sem exemplos e a menos com exemplos: 53\% na C3 e 31\% na C4.
+A Tabela~\ref{tab:confusao} mostra o efeito no teste. A C4 do AMALIA toma 25
+das 45 perguntas \texttt{LLM} por humanas, e a C4 do Gemma toma 31 das 46
+\texttt{HUM} por geradas. O TF-IDF é o único equilibrado (49\% de
+\texttt{HUM}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=2pt, bar width=14pt, width=0.8\linewidth, height=4.6cm,
+  symbolic x coords={C1,C2,C3,C4}, xtick=data,
+  ymin=0, ymax=1.12, ytick={0,0.25,0.5,0.75,1},
+  yticklabels={0\%,25\%,50\%,75\%,100\%},
+  ylabel={respostas \texttt{HUM}}, ylabel style={font=\small},
+  tick label style={font=\small},
+  point meta={y*100},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%},
+  nodes near coords style={font=\scriptsize},
+  legend style={font=\small, at={(1.02,0.5)}, anchor=west, draw=none},
+  enlarge x limits=0.15,
+]
+\addplot[fill=black!70, draw=black] coordinates {(C1,0.74) (C2,0.97) (C3,0.39) (C4,0.65)};
+\addplot[fill=black!20, draw=black] coordinates {(C1,0.67) (C2,0.67) (C3,0.53) (C4,0.31)};
+\draw[dashed, black!45] ({rel axis cs:0,0}|-{axis cs:C1,0.508}) -- ({rel axis cs:1,0}|-{axis cs:C1,0.508});
+\legend{AMALIA, Gemma}
+\end{axis}
+\end{tikzpicture}
+\caption{Fração de respostas \texttt{HUM} na validação estratificada (360
+perguntas), com o $k$ escolhido (C3: 16 no AMALIA e 4 no Gemma; C4: 8 no
+AMALIA e 16 no Gemma). A linha tracejada é a fração real de perguntas
+\texttt{HUM} (51\%); o TF-IDF responde \texttt{HUM} a 49\%.}
+\label{fig:tendencia}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Matrizes de confusão no teste oficial do melhor modelo de cada família
+pela validação estratificada (linhas: classe real; colunas: classe prevista).}
+\label{tab:confusao}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{TF-IDF + Reg.\ logística} & \multicolumn{2}{c}{AMALIA C4 ($k=8$)} & \multicolumn{2}{c}{Gemma C4 ($k=16$)} \\
+ & \texttt{HUM} & \texttt{LLM} & \texttt{HUM} & \texttt{LLM} & \texttt{HUM} & \texttt{LLM} \\
+\midrule
+Real \texttt{HUM} (46) & 31 & 15 & 33 & 13 & 15 & 31 \\
+Real \texttt{LLM} (45) & 14 & 31 & 25 & 20 & 7 & 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{O AMALIA reconhece as perguntas que gerou?} Como todas as perguntas
+\texttt{LLM} foram geradas pelo AMALIA, um modelo que reconhecesse o próprio
+estilo teria um \emph{recall} de \texttt{LLM} mais alto. Não é o caso. Na
+validação, o \emph{recall} de \texttt{LLM} do Gemma é maior em três das quatro
+configurações (C1, C2 e C4: 0,33, 0,40 e 0,77, contra 0,24, 0,03 e 0,42 no
+AMALIA). Na C3, o AMALIA puxa para \texttt{LLM} e reconhece mais perguntas
+\texttt{LLM} (0,62 contra 0,50), mas à custa das humanas (\emph{recall} de
+\texttt{HUM} de 0,39 contra 0,55). A média dos dois \emph{recalls} é maior no
+Gemma nas quatro configurações. Na C1, em que os dois preferem \texttt{HUM}, o
+Gemma reconhece mais perguntas \texttt{LLM} (0,33 contra 0,24) e perde pouco nas
+humanas (0,67 contra 0,73). O AMALIA tende a tomar por humanas as perguntas que
+ele próprio gerou.
+
+% ---------------------------------------------------------------------------
+\section{Análise de erros}
+\label{sec:erros}
+% ~1 página
+
+\textbf{Respostas inválidas.} Nenhuma das cerca de 4\,000 respostas de cada LLM
+(3\,962 do AMALIA e 3\,964 do Gemma) é inválida, nem na C2. Todas as respostas
+da C2 terminam em ``Resposta: \texttt{HUM}'' ou ``Resposta: \texttt{LLM}'', e
+nenhuma foi cortada pelo limite de comprimento, embora o Gemma escreva quase
+três vezes mais (657 caracteres em média, contra 234).
+
+\textbf{O raciocínio da C2.} Os dois LLM descrevem as perguntas com as mesmas
+palavras, seja qual for a conclusão.
+\begin{itemize}[leftmargin=*]
+\item \textbf{AMALIA:} escreve ``A pergunta é clara, concisa e bem estruturada
+(\ldots) típico de um utilizador humano''. ``Clara'' aparece em 99\% das
+respostas que concluem \texttt{HUM} e em 85\% das que concluem \texttt{LLM};
+``estruturada'', em 97\% e 100\%. Conclui \texttt{HUM} em 438 das 451
+respostas.
+\item \textbf{Gemma:} raciocina por passos e descreve quase todas as perguntas
+como ``direta'' (100\% nas duas conclusões), ``factual'' (90\% e 100\%) e
+``simples'' (92\% e 97\%). Quando conclui \texttt{LLM}, justifica com isso
+mesmo: ``Dada a simplicidade e a natureza factual da pergunta, é provável que
+tenha sido gerada por um modelo de linguagem''.
+\end{itemize}
+O raciocínio não encontra sinais que separem as classes, e a decisão não decorre
+da análise. Há um caso em que o Gemma usa um sinal que existe nos dados, mas que
+não tem a ver com o autor. Numa pergunta humana do treino, as aspas ficaram
+guardadas como \texttt{\_x0093\_}, um artefacto de codificação, e o Gemma toma-o
+por sinal de LLM.
+
+\textbf{Efeito do tema e dos exemplos.} Na C1 e na C2 não há exemplos, por isso
+cada pergunta recebe a mesma resposta nos dois cenários. A queda da validação
+estratificada para a validação por tema é praticamente nula nos dois LLM (entre
+$-0{,}003$ e 0,009), como esperado. Os modelos supervisionados caem todos, entre
+0,02 e 0,04. Nos LLM, três configurações caem e uma sobe: a C3 do AMALIA cai
+0,08, a C4 do Gemma 0,05 e a C4 do AMALIA 0,02, e a C3 do Gemma sobe 0,02. As
+diferenças são da ordem do desvio entre partições (0,03 a 0,09), por isso não
+se pode dizer que um tipo de modelo dependa mais do tema do que o outro.
+
+Os LLM também não se limitam a copiar os exemplos. Na C4, a resposta coincide com
+a etiqueta do exemplo mais parecido em 50--62\% das perguntas no AMALIA e em
+35--44\% no Gemma. Na C3, o AMALIA ignora 4 ou 8 exemplos: responde \texttt{HUM} a
+93--100\% das perguntas em todas as partições. Com 16 exemplos passa a puxar
+para \texttt{LLM}, com 19\% a 47\% de \texttt{HUM} conforme a partição. No
+Gemma, com 4 exemplos a fração de \texttt{HUM} depende muito da partição
+(28--74\%); com 8 e 16 exemplos fica abaixo de metade em todas (19--49\%).
+
+\textbf{Erros em comum.} Os LLM e o TF-IDF quase não concordam além do acaso. O
+kappa de Cohen \cite{cohen1960} vai até 0,21 com o AMALIA (na C4) e não passa de
+0,00 com o Gemma. Entre os dois LLM, na mesma configuração, o kappa é de 0,35 na
+C1 e de 0,41 na C3, em que recebem os mesmos exemplos. Na C2 e na C4 é de 0,01 e
+0,15. Mesmo no melhor caso, o acordo é moderado.
+
+No teste, o TF-IDF e as duas C4 erram juntos só 6 das 91 perguntas: cinco
+humanas, como ``Qual é o lema dos Jogos Olímpicos?'', e uma gerada, ``Quem foi o
+herói que matou a Medusa no mito da transformação?''. São perguntas factuais e
+bem escritas, sem marcas de estilo que mostrem o autor. O Gemma acerta 18
+perguntas que o TF-IDF erra. Treze são perguntas \texttt{LLM}
+factuais, como ``Quais são os países que fazem fronteira com o Brasil?'', e o
+AMALIA erra dez delas. O Gemma paga este ganho nas perguntas humanas: das 27 que
+o TF-IDF acerta e o Gemma erra, 21 são \texttt{HUM} tomadas por \texttt{LLM}.
+
+% ---------------------------------------------------------------------------
+\section{Balanço}
+% ~1 página
+
+\textbf{Desafios.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Sensibilidade à forma do \emph{prompt}:} os LLM tratam tudo o que
+está no turno do utilizador como texto a avaliar. A frase ``Vamos pensar passo a
+passo.'' a seguir à pergunta foi lida pelo Gemma como sinal de LLM e pelo AMALIA
+como sinal de humano. Só passou a ser seguida como instrução no turno de sistema.
+\item \textbf{Reprodutibilidade:} a primeira execução do AMALIA no Colab deu
+resultados por tema diferentes dos do portátil. O \texttt{GroupKFold} desempata
+os temas de outra forma noutra versão do scikit-learn. Passámos a guardar as
+partições num ficheiro e a verificar a reprodução fora do Colab. Também os
+\emph{embeddings} da C4 variam ligeiramente entre máquinas (até cerca de
+$4\times10^{-7}$ na semelhança). Em dois exemplos quase empatados, a ordem
+trocava, o \emph{prompt} mudava e a resposta guardada deixava de servir. Agora,
+semelhanças a menos de $5\times10^{-7}$ contam como empate e ficam pela ordem do
+treino.
+\item \textbf{Extração da etiqueta na C2:} a resposta pode falar das duas classes
+antes de concluir. Por isso, conta só a última ocorrência de ``Resposta:
+\texttt{HUM}'' ou ``Resposta: \texttt{LLM}'', e uma resposta cortada antes dessa
+linha é inválida.
+\item \textbf{Infraestrutura:} a sessão gratuita do Colab desliga-se. Como cada
+resposta fica guardada logo que chega, uma sessão interrompida retoma onde parou.
+Na primeira execução completa, com cerca de 3\,700 respostas por LLM, o notebook
+levou cerca de 40 minutos com o AMALIA e 2 horas e 10 minutos com o Gemma.
+Quando os dados mudaram, só se pediram as respostas novas.
+\end{itemize}
+
+\textbf{Limitações.}
+\begin{itemize}[leftmargin=*]
+\item Usámos um só \emph{prompt} por configuração.
+\item O mesmo \emph{prompt} não chega igual aos dois modelos: o formato de
+conversa do Gemma no Ollama não tem turno de sistema, e as instruções vão num
+turno do utilizador à parte.
+\item Os modelos estão quantizados a 4 bits.
+\item O teste é pequeno: cada erro vale cerca de 1,1 pontos.
+\item A escolha entre modelos de \emph{embeddings} é pouco segura: as
+diferenças na validação ficam dentro do desvio entre partições.
+\item Na C3, a ordem das etiquetas dos exemplos é a mesma em todas as partições,
+por isso o efeito da ordem não se separa do efeito das perguntas escolhidas.
+\end{itemize}
+
+\textbf{Conclusões.} O estilo de uma pergunta curta revela o seu autor só em
+parte. Na Meta 2, o melhor modelo supervisionado chegou a 0,65 de F1 macro na
+validação e a 0,68 no teste, e parte desse sinal é vocabulário de tema e estilo
+de grupo. Na Meta 3, o \emph{in-context learning} ficou abaixo. Com os exemplos
+mais parecidos, os dois LLM chegam a 0,56--0,57 na validação, e tendem
+fortemente para uma das classes. O raciocínio passo a passo ajuda o
+Gemma, mas não mostra sinais que separem as classes. O AMALIA não reconhece as
+perguntas que ele próprio gerou. As duas metas apontam no mesmo sentido: não há
+uma marca geral que denuncie o autor. O pouco sinal que existe é próprio destes
+dados e aprende-se com muitos exemplos. Sem treino, os LLM aplicam uma ideia
+geral de como escreve um modelo de linguagem (perguntas ``claras'', ``diretas'',
+``factuais''), que aqui não separa as classes, e só se aproximam do TF-IDF quando
+recebem as perguntas mais parecidas. Nesta tarefa, um classificador simples,
+treinado com 360 perguntas, supera LLM de dimensão média usados sem treino.
+
+\textbf{Declaração de uso de IA:} usámos o assistente Claude Code (Anthropic)
+como apoio à escrita do código, à organização do repositório e à revisão do
+texto. Exemplos de \emph{prompts} utilizados (resumidos): ``implementa o
+classificador ICL como um estimador do scikit-learn, com os exemplos do
+\emph{prompt} tirados só do treino da partição''; ``verifica o código com um LLM
+falso antes de gastar tempo de GPU''; ``a validação por tema do Colab não bate
+com a do portátil: descobre porquê''; ``revê o PR e confirma os números com os
+\emph{outputs} dos notebooks''; ``os dados foram atualizados: volta a correr os
+notebooks e atualiza os textos com os números novos''. As propostas do assistente foram revistas e
+corrigidas quando necessário. As decisões metodológicas, a interpretação dos
+resultados e o texto final são do grupo, e todos os resultados foram verificados
+correndo os notebooks.
+
+% ---------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\small
+
+\bibitem{brown2020} T.~Brown \emph{et al.} Language models are few-shot
+learners. \emph{Advances in Neural Information Processing Systems}, 33, 2020.
+
+\bibitem{cohen1960} J.~Cohen. A coefficient of agreement for nominal scales.
+\emph{Educational and Psychological Measurement}, 20(1):37--46, 1960.
+
+\bibitem{gemma2025} Gemma Team. Gemma 3 technical report.
+arXiv:2503.19786, 2025.
+
+\bibitem{kojima2022} T.~Kojima, S.~S. Gu, M.~Reid, Y.~Matsuo e Y.~Iwasawa. Large
+language models are zero-shot reasoners. \emph{Advances in Neural Information
+Processing Systems}, 35, 2022.
+
+\bibitem{liu2022} J.~Liu, D.~Shen, Y.~Zhang, B.~Dolan, L.~Carin e W.~Chen. What
+makes good in-context examples for GPT-3? Em \emph{Proceedings of Deep Learning
+Inside Out (DeeLIO 2022)}, pp.~100--114, 2022.
+
+\bibitem{martins2024} P.~H. Martins \emph{et al.} EuroLLM: Multilingual language
+models for Europe. arXiv:2409.16235, 2024.
+
+\bibitem{pedregosa2011} F.~Pedregosa \emph{et al.} Scikit-learn: Machine learning
+in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem{reimers2019} N.~Reimers e I.~Gurevych. Sentence-BERT: Sentence
+embeddings using Siamese BERT-networks. Em \emph{Proceedings of EMNLP-IJCNLP},
+pp.~3982--3992, 2019.
+
+\bibitem{simplicio2026} A.~Simplício \emph{et al.} AMALIA technical report: A
+fully open source large language model for European Portuguese.
+arXiv:2603.26511, 2026.
+
+\bibitem{wei2022} J.~Wei \emph{et al.} Chain-of-thought prompting elicits
+reasoning in large language models. \emph{Advances in Neural Information
+Processing Systems}, 35, 2022.
+
+\end{thebibliography}
+
+\end{document}
