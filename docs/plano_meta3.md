@@ -31,7 +31,7 @@ Os detalhes e as razões estão em [decisoes.md](decisoes.md) (D15 a D21).
 
 | Bloco | O quê | Quem | Quando |
 | --- | --- | --- | --- |
-| 1. Organização | Este plano, decisões D15–D21, `aulas.md` (Fichas 7–9 e teóricas), `CLAUDE.md`, milestone e issues | Emerson | ter 8 |
+| 1. Organização | Este plano, decisões D15–D21, notas das aulas (Fichas 7–9 e teóricas; material da cadeira, não incluído), `CLAUDE.md`, milestone e issues | Emerson | ter 8 |
 | 2. Código ICL | `src/icl.py`: estimador, *prompts*, extração da etiqueta, cache das respostas. `langchain-ollama` no `requirements.txt`. Teste rápido no Colab com cerca de 20 perguntas, para medir o tempo por chamada. **Feito a 9 dez.** (registo R1–R4, D22, D23) | Emerson | ter 8 |
 | 3. AMALIA | `06_icl_amalia.ipynb`: C1–C4, escolha do k na validação estratificada, três cenários, `resultados/icl_amalia.csv` e previsões. **Feito a 10 dez.** (registo R6–R7, D24, D25) | Emerson | qua 9 |
 | 4. Gemma | `07_icl_gemma.ipynb`: igual ao 06, com o `gemma3:12b` | Gonçalo | qua 9 |

@@ -4,7 +4,7 @@ Contexto para o Claude Code neste repositório.
 
 ## O projeto
 
-Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Emerson Neto e Gonçalo Bento. O enunciado está em `docs/enunciado_projeto.pdf`.
+Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Emerson Neto e Gonçalo Bento. O enunciado: material da cadeira, não incluído.
 
 - **Meta 2 (entregue):** classificar perguntas por autor (`HUM` vs `LLM`) com dois modelos supervisionados (TF-IDF e *embeddings*). Entregue a 6 nov. 2026; o estado entregue tem a *tag* `meta-2`. Plano em `docs/plano.md`.
 - **Meta 3 (atual):** a mesma tarefa com *in-context learning*, com o AMALIA (`teex/amalia:q4_K_M`) e o Gemma 3 12B (`gemma3:12b`), os dois pelo Ollama no Google Colab (T4). Compara-se com os resultados da Meta 2. **Entrega a 11 dez. 2026; defesa final de 14 a 18 dez.** Relatório final com o máximo de **7 páginas + referências**. Plano em `docs/plano_meta3.md`.
@@ -37,8 +37,8 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 ## Convenções
 
 - **Língua:** português europeu em todo o texto (notebooks, comentários, docs, relatório). Termos técnicos em inglês ficam em itálico no relatório (*embeddings*, *fine-tuning*).
-- **Nada de referências internas nos entregáveis.** Nos notebooks, no `src/` e no relatório não se citam fichas das aulas ("Ficha 3", "Exercício 3.2"), decisões ("D4", "D12") nem ficheiros de `docs/` (`decisoes.md`, `plano.md`, `aulas.md`). Esses documentos não são entregues, e as referências tornam o texto artificial. Escreve-se a razão por extenso quando for precisa ("as *stopwords* ficam porque as palavras funcionais são sinal de estilo"). As referências só se usam nos documentos internos (`docs/`, `CLAUDE.md`, README, descrições de PR e issues).
-- **Código:** Python 3, scikit-learn, sentence-transformers, langchain-ollama (versões fixadas no `requirements.txt`). O NLTK e o spaCy saíram das dependências porque nenhum notebook os usa. O estilo segue as fichas das aulas (ver `docs/aulas.md`), porque os docentes conhecem esse código.
+- **Nada de referências internas nos entregáveis.** Nos notebooks, no `src/` e no relatório não se citam fichas das aulas ("Ficha 3", "Exercício 3.2"), decisões ("D4", "D12") nem ficheiros de `docs/` (`decisoes.md`, `plano.md`, notas das aulas). Esses documentos não são entregues, e as referências tornam o texto artificial. Escreve-se a razão por extenso quando for precisa ("as *stopwords* ficam porque as palavras funcionais são sinal de estilo"). As referências só se usam nos documentos internos (`docs/`, `CLAUDE.md`, README, descrições de PR e issues).
+- **Código:** Python 3, scikit-learn, sentence-transformers, langchain-ollama (versões fixadas no `requirements.txt`). O NLTK e o spaCy saíram das dependências porque nenhum notebook os usa. O estilo segue as fichas das aulas (material da cadeira, não incluído), porque os docentes conhecem esse código.
 - Os notebooks têm de correr do início ao fim sem erros (requisito de entrega).
 - Os notebooks são guardados sem outputs e sem metadados do *kernel* (`nbstripout`, configurado em `.gitattributes`; cada clone corre `nbstripout --install` e `git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info metadata.vscode"`). Se o `git pull` bloquear por metadados de notebooks, `git add notebooks/` resolve.
 - Não se fazem commits de modelos treinados, *embeddings* em cache ou ficheiros grandes. Exceção: as respostas dos LLM em `resultados/icl/` (são resultados, não modelos).
@@ -62,5 +62,5 @@ Projeto de PLN (LIACD, Universidade de Coimbra, 2026/27), feito em grupo por Eme
 - `docs/plano.md` e `docs/plano_meta3.md`: plano e divisão de tarefas de cada meta
 - `docs/decisoes.md`: registo de decisões
 - `docs/registo_meta3.md` e `docs/registo_meta3/`: diário da Meta 3 (testes, resultados, achados) e os dados brutos
-- `docs/aulas.md`: material das aulas a reaproveitar
+- Notas sobre o material das aulas: material da cadeira, não incluído
 - `docs/relatorio/`: relatório da Meta 2 em LaTeX; `docs/relatorio_final/`: relatório final

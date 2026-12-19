@@ -243,7 +243,7 @@ Na primeira versão do `03_modelo_b`, com `tol=1e-4`, a grelha e o `avaliacao.av
 
 ## Propostas (todas decididas a 5 nov. 2026)
 
-Vêm das fichas das aulas (ver `aulas.md`).
+Vêm das fichas das aulas (material da cadeira, não incluído).
 
 - [x] **Modelo B:** comparar três *sentence embeddings*: inglês (`all-MiniLM-L6-v2`), multilingue (`paraphrase-multilingual-mpnet-base-v2`) e português (Serafim `PORTULAN/serafim-100m-portuguese-pt-sentence-encoder`). O plano original tinha só o `paraphrase-multilingual-MiniLM-L12-v2`. → **Sim, os quatro (D5).**
 - [x] **Modelo C (extra barato):** modelos de linguagem de bigramas por classe (`nltk.lm`, com `Laplace` ou `KneserNeyInterpolated`), classificando pela menor perplexidade. Fazer antes do BERTimbau. → **Não (D6).**
